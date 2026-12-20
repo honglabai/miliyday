@@ -1,3 +1,4 @@
+import { koreaDate } from './serviceTime'
 import type { Branch } from '@/components/RankIcon'
 import { createClient } from '@/lib/supabase'
 
@@ -55,17 +56,17 @@ export interface VacationBudget {
 
 // ── Supabase-backed CRUD ──
 
-export async function loadVacationRecords(userId?: string): Promise<VacationRecord[]> {
+export async function loadVacationRecords(userId?: string, shared = false): Promise<VacationRecord[]> {
   if (!userId) return []
   const supabase = createClient()
-  const { data, error } = await supabase
-    .from('vacation_records')
-    .select('*')
+  const { data, error } = shared
+    ? await supabase.rpc('shared_vacations', { soldier: userId })
+    : await supabase.from('vacation_records').select('*')
     .eq('user_id', userId)
     .order('start_date', { ascending: true })
 
-  if (error || !data) return []
-  return data.map(r => ({
+  if (error || !data) throw new Error('휴가 목록을 가져오지 못했습니다.')
+  return data.map((r: {id:string; type:string; title:string; start_date:string; end_date:string; days:number; memo?:string}) => ({
     id: r.id,
     type: r.type as VacationType,
     title: r.title,
@@ -104,12 +105,19 @@ export async function addVacationRecord(userId: string, record: Omit<VacationRec
   }
 }
 
-export async function deleteVacationRecord(recordId: string): Promise<boolean> {
+/**
+ * 심층 방어: 소유자 조건을 클라이언트에서도 건다.
+ * RLS 가 최종 방어선이지만, 정책이 잘못 열려 있을 때 id 만으로 남의 기록을
+ * 지울 수 있는 상태를 만들지 않는다.
+ */
+export async function deleteVacationRecord(recordId: string, userId: string): Promise<boolean> {
+  if (!userId) return false
   const supabase = createClient()
   const { error } = await supabase
     .from('vacation_records')
     .delete()
     .eq('id', recordId)
+    .eq('user_id', userId).select('id').single()
   return !error
 }
 
@@ -125,16 +133,17 @@ export function getDefaultBudgets(branch: Branch): Record<VacationType, number> 
   }
 }
 
-export async function loadVacationBudgets(userId: string | undefined, branch: Branch): Promise<Record<VacationType, number>> {
+export async function loadVacationBudgets(userId: string | undefined, branch: Branch, shared = false): Promise<Record<VacationType, number>> {
   if (!userId) return getDefaultBudgets(branch)
   const supabase = createClient()
-  const { data, error } = await supabase
-    .from('vacation_budgets')
-    .select('*')
+  const { data, error } = shared
+    ? await supabase.rpc('shared_budget', { soldier: userId })
+    : await supabase.from('vacation_budgets').select('*')
     .eq('user_id', userId)
-    .single()
+    .maybeSingle()
 
-  if (error || !data) return getDefaultBudgets(branch)
+  if (error) throw new Error('휴가 예산을 가져오지 못했습니다.')
+  if (!data) return getDefaultBudgets(branch)
   return {
     regular: data.regular,
     reward: data.reward,
@@ -159,30 +168,36 @@ export async function saveVacationBudgets(userId: string, budgets: Record<Vacati
   return !error
 }
 
-// ── Pure utility functions (unchanged) ──
-
 export function daysBetweenInclusive(start: string, end: string): number {
-  const a = new Date(start)
-  const b = new Date(end)
-  return Math.max(1, Math.round((b.getTime() - a.getTime()) / (24 * 60 * 60 * 1000)) + 1)
+  const diff = Date.parse(end) - Date.parse(start)
+  return Number.isFinite(diff) && diff >= 0 ? Math.floor(diff / 86400000) + 1 : 0
 }
 
-export function calcUsedDays(records: VacationRecord[]): Record<VacationType, number> {
-  const used: Record<VacationType, number> = { regular: 0, reward: 0, consolation: 0, petition: 0, other: 0 }
+export function vacationTotals(records: VacationRecord[], now = new Date()) {
+  const today = Date.parse(koreaDate(now))
+  const empty = () => ({ regular: 0, reward: 0, consolation: 0, petition: 0, other: 0 })
+  const used = empty(), planned = empty(), booked = empty()
+  const seen = new Set<number>()
   for (const r of records) {
-    used[r.type] += r.days
+    const end = Date.parse(r.endDate)
+    for (let time = Date.parse(r.startDate); time <= end; time += 86400000) {
+      if (seen.has(time)) continue
+      seen.add(time)
+      booked[r.type]++
+      if (time <= today) used[r.type]++
+      else planned[r.type]++
+    }
   }
-  return used
+  return { used, planned, booked }
 }
 
-export function nextVacationDDay(records: VacationRecord[]): { days: number; record: VacationRecord } | null {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const future = records
-    .filter(r => new Date(r.startDate) > today)
-    .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
-  if (future.length === 0) return null
-  const next = future[0]
-  const diff = Math.ceil((new Date(next.startDate).getTime() - today.getTime()) / (24 * 60 * 60 * 1000))
-  return { days: diff, record: next }
+export function calcUsedDays(records: VacationRecord[]) {
+  return vacationTotals(records).booked
+}
+
+export function nextVacationDDay(records: VacationRecord[], now = new Date()) {
+  const today = koreaDate(now)
+  const record = records.filter(r => r.endDate >= today && r.startDate <= r.endDate)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+  return record ? { days: Math.max(0, daysBetweenInclusive(today, record.startDate) - 1), record } : null
 }

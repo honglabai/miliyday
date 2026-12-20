@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calculateServiceTime, formatElapsedTime, formatRemainingTime } from '../src/lib/serviceTime.ts'
+import { calendarStart, calculateServiceTime, formatElapsedTime, formatRemainingTime } from '../src/lib/serviceTime.ts'
 
 test('counts elapsed time in tenths from 08:00 Korea time', () => {
   const start = new Date('2024-01-01T08:00:00+09:00')
@@ -14,6 +14,8 @@ test('reaches 100 percent at discharge day 08:00 and stops', () => {
   const at = calculateServiceTime('2024-01-01', 18, new Date('2025-07-01T08:00:00+09:00'))
   const after = calculateServiceTime('2024-01-01', 18, new Date('2025-07-02T08:00:00+09:00'))
   assert.equal(before.remainingMs, 100)
+  assert.ok(before.percent < 100)
+  assert.equal(calendarStart(before.dischargeDate), '20250630T230000Z')
   assert.equal(at.remainingMs, 0)
   assert.equal(at.elapsedMs, at.totalMs)
   assert.equal(after.elapsedMs, at.totalMs)

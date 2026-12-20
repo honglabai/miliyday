@@ -1,47 +1,20 @@
 "use client"
-import React from 'react'
+import { calendarStart } from '@/lib/serviceTime'
 
-function fmtDateToICS(d: string) {
-  // YYYY-MM-DD -> YYYYMMDD
-  return d.replace(/-/g, '')
+function downloadICS(date: string) {
+  const dtStart = calendarStart(date)
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0,15) + 'Z'
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Miliyday//KO','BEGIN:VEVENT',
+    'UID:discharge-' + date + '@miliyday-fawn.vercel.app','DTSTAMP:' + stamp,
+    'DTSTART:' + dtStart,'DURATION:PT1H','SUMMARY:전역일','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+  const url = URL.createObjectURL(new Blob([ics], {type:'text/calendar;charset=utf-8'}))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = '전역일.ics'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function downloadICS(title: string, dateStr: string) {
-  const dtStart = fmtDateToICS(dateStr) + 'T090000Z';
-  // set end as next day
-  const endDate = new Date(dateStr + 'T09:00:00Z');
-  endDate.setDate(endDate.getDate() + 1);
-  const dtEnd = endDate.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
-  const uid = `${Date.now()}@miliconnect.local`;
-  const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//슬기로운 병영생활//EN\nBEGIN:VEVENT\nUID:${uid}\nDTSTAMP:${dtStart}\nDTSTART:${dtStart}\nDTEND:${dtEnd}\nSUMMARY:${title}\nEND:VEVENT\nEND:VCALENDAR`;
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `${title}.ics`; a.click();
-  URL.revokeObjectURL(url);
-}
-
-function genInvite() {
-  return 'MILI-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-}
-
-export default function QuickActions({ inviteCode, dischargeDate }: { inviteCode?: string; dischargeDate?: string }) {
-  const code = inviteCode || genInvite();
-  async function handleShare() {
-    const text = `슬기로운 병영생활 초대: ${code}`;
-    if ((navigator as any).share) {
-      try { await (navigator as any).share({ title: '슬기로운 병영생활', text }); return }
-      catch (e) { }
-    }
-    await navigator.clipboard?.writeText(text);
-    alert('공유 텍스트가 클립보드에 복사되었습니다');
-  }
-
-  return (
-    <div className="flex gap-2">
-      <button className="px-3 py-1 rounded bg-gray-100 text-sm" onClick={async () => { await navigator.clipboard?.writeText(code); alert('초대코드 복사됨: ' + code); }}>초대코드 복사</button>
-      <button className="px-3 py-1 rounded bg-gray-100 text-sm" onClick={() => { const d = dischargeDate || new Date().toISOString().slice(0, 10); downloadICS('전역일', d); }}>캘린더 추가</button>
-      <button className="px-3 py-1 rounded bg-gray-100 text-sm" onClick={handleShare}>공유</button>
-    </div>
-  )
+export default function QuickActions({ dischargeDate }: { dischargeDate: string }) {
+  return <button className="mili-action" onClick={() => downloadICS(dischargeDate)}>전역일 캘린더에 추가</button>
 }

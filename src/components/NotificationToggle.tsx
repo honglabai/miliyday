@@ -5,6 +5,9 @@ export default function NotificationToggle() {
   const [granted, setGranted] = useState<boolean>(false)
   const [enabled, setEnabled] = useState<boolean>(() => { try { return localStorage.getItem('mili_notify') === '1' } catch { return false } })
 
+  // 브라우저 Notification API 는 서버 렌더 시점에 없으므로 마운트 후에만 읽을 수 있다.
+  // 외부 시스템 상태를 React 로 가져오는 동기화라 effect 가 맞는 자리다.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setGranted(typeof Notification !== 'undefined' && Notification.permission === 'granted') }, [])
 
   async function request() {
@@ -30,8 +33,8 @@ export default function NotificationToggle() {
 
   return (
     <div className="mt-3 flex items-center gap-2">
-      <button className="px-3 py-1 rounded bg-gray-100 text-sm" onClick={toggle}>{enabled ? '알림 끄기' : '알림 켜기'}</button>
-      {!granted && <button className="px-3 py-1 rounded bg-white text-sm border" onClick={request}>권한 요청</button>}
+      <button className="px-1.5 py-1 rounded bg-gray-100 text-base" onClick={toggle}>{enabled ? '알림 끄기' : '알림 켜기'}</button>
+      {!granted && <button className="px-1.5 py-1 rounded bg-white text-base border" onClick={request}>권한 요청</button>}
     </div>
   )
 }
