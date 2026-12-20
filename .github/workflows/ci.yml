@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +25,6 @@ jobs:
 
       - name: Unit tests
         run: |
-          npx playwright install --with-deps chromium
           npm test
           node --test tests/*.test.mjs
 
@@ -36,7 +35,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-verification-only
 
       - name: Local browser tests
-        run: npm run test:e2e
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
 
       # 목(mock) 데이터가 프로덕션 번들에 다시 섞여 들어오는 것을 막는 회귀 방지 장치.
       # 과거 MockProvider 가 window.fetch 를 전역 패치한 채 배포된 적이 있다.
