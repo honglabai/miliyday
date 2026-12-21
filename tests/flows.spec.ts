@@ -223,17 +223,37 @@ async function expectCardGap(page: Page, selector: string, expected: number) {
   expect(gaps.every(gap => Math.abs(gap - expected) < 0.1)).toBeTruthy()
 }
 
-test('홈과 복무현황은 박스 안쪽 여백을 유지하고 박스 간격만 6px로 줄인다', async ({page}) => {
+test('홈과 복무현황은 안쪽 여백과 줄 높이를 줄이고 박스 간격과 터치 영역을 유지한다', async ({page}) => {
   await guest(page)
   await page.route('https://*.supabase.co/**', route => route.fulfill({json:[]}))
   for (const path of ['/', '/service']) {
     await page.goto(path)
     await expect(page.getByRole('timer')).toBeVisible()
     const first = page.locator('.mili-panel').first()
-    await expect(first).toHaveCSS('padding-top','14px')
+    await expect(first).toHaveCSS('padding','6px 8px')
+    await expect(first).toHaveCSS('line-height','16.8px')
+    await expect(first.locator('.mili-row').first()).toHaveCSS('height','28px')
+    await expect(page.locator('.mili-panel a.mili-row')).toHaveCSS('min-height','44px')
     await expect(first).toHaveCSS('border-radius','18px')
     await expectCardGap(page, '.mili-stack > .mili-panel', 6)
   }
+})
+
+test('월급, 마이페이지, 밀포인트의 요약 박스도 같은 여백을 사용한다', async ({page}) => {
+  await member(page)
+  await page.route('**/rest/v1/profiles?select=points&*', r => r.fulfill({json:{points:500}}))
+  await page.route('**/rest/v1/point_transactions**', r => r.fulfill({json:Array.from({length:12}, (_,i) => ({
+    id:String(i), type:'post_reward', description:'글 작성 ' + i, amount:50, created_at:'2026-12-01T00:00:00Z'
+  }))}))
+  await page.setViewportSize({width:390,height:844})
+  for (const path of ['/salary', '/mypage', '/points']) {
+    await page.goto(path)
+    const summary = page.locator('main > .mili-cards > div').first()
+    await expect(summary).toHaveCSS('padding', '6px 8px')
+    await expect(summary).toHaveCSS('line-height', '16.8px')
+  }
+  const tenth = await page.getByText('글 작성 9', {exact:true}).boundingBox()
+  expect(tenth!.y + tenth!.height).toBeLessThanOrEqual((await page.getByRole('navigation').boundingBox())!.y)
 })
 
 test('휴가 화면의 큰 박스 사이에는 6px, 안쪽 일정 사이에는 4px을 둔다', async ({page}) => {
@@ -243,6 +263,8 @@ test('휴가 화면의 큰 박스 사이에는 6px, 안쪽 일정 사이에는 4
       start_date:'2099-01-'+day,end_date:'2099-01-'+day}))}))
   await page.goto('/vacation')
   await expect(page.getByText('휴가 07')).toBeVisible()
+  await expect(page.locator('main > .mili-cards > div').first()).toHaveCSS('padding', '6px 8px')
+  await expect(page.getByRole('button', {name:'휴가 07 삭제'})).toHaveCSS('min-height', '44px')
   await expectCardGap(page, 'main > .mili-cards > *', 6)
   await expectCardGap(page, 'main > .mili-cards > div:last-child .mili-subcards > div', 4)
 })
@@ -250,7 +272,8 @@ test('휴가 화면의 큰 박스 사이에는 6px, 안쪽 일정 사이에는 4
 test('커뮤니티와 혜택은 게시글을 6px 간격의 박스로 표시하고 버튼 크기를 유지한다', async ({ page }) => {
   await guest(page)
   const rows = Array.from({length: 6}, (_, i) => ({
-    id: String(i), user_id: 'writer', title: '휴가 준비 ' + i, body: '출발 전에 일정을 확인해 주세요.',
+    id: String(i), user_id: 'writer', title: '휴가 준비 ' + i,
+    body: i === 5 ? '첫 번째 줄\n둘째 줄\n마지막 줄' : '출발 전에 일정을 확인해 주세요.',
     profiles: profile, created_at: '2026-12-01T00:00:00Z', category: '꿀팁', likes_count: 2, comments_count: 1
   }))
   await page.route('https://*.supabase.co/**', r => r.fulfill({json: rows}))
@@ -262,6 +285,13 @@ test('커뮤니티와 혜택은 게시글을 6px 간격의 박스로 표시하�
     await expect(posts.nth(1)).toHaveCSS('border-radius', '16px')
     await expect(posts.nth(1)).not.toHaveCSS('box-shadow', 'none')
     await expectCardGap(page, 'article', 6)
+    const body = posts.first().locator('.post-body p')
+    await expect(body).toHaveCSS('font-size', '15px')
+    await expect(body).toHaveCSS('line-height', '16.8px')
+    const multiline = posts.last().locator('.post-body p')
+    expect((await multiline.boundingBox())!.height).toBeCloseTo(16.8 * 3, 0)
+    const fourth = await posts.nth(3).boundingBox()
+    expect(fourth!.y + fourth!.height).toBeLessThanOrEqual((await page.getByRole('navigation').boundingBox())!.y)
     const actions = await posts.first().getByRole('button').evaluateAll(buttons =>
       buttons.map(button => button.getBoundingClientRect().height))
     expect(actions.length).toBeGreaterThanOrEqual(4)
@@ -282,6 +312,8 @@ test('생활공유 글쓰기는 목록 위에 있고 사진과 본문이 그대�
   await page.goto('/share')
   const article = page.locator('article')
   await expect(article).toContainText('생활공유 본문')
+  await expect(article.locator('p.post-body')).toHaveCSS('font-size','16px')
+  await expect(article.locator('p.post-body')).toHaveCSS('line-height','16.8px')
   await expect(article).toHaveCSS('border-radius', '16px')
   await expect(article.getByAltText('post')).toHaveCount(2)
   const write = page.getByRole('button',{name:/글쓰기/})

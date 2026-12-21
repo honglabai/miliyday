@@ -69,7 +69,7 @@ export default function PointsPage() {
       {/* 잔액 카드 */}
       <div style={{
         background: 'linear-gradient(135deg, #0f172a, #1e293b)',
-        borderRadius: '20px', padding: '12px', color: '#fff',
+        borderRadius: '20px', padding: 'var(--card-padding)', color: '#fff',
         boxShadow: '0 8px 24px rgba(15,23,42,0.3)',
       }}>
         <div style={{ fontSize: '14px', opacity: 0.7, marginBottom: '4px' }}>현재 보유 포인트</div>
@@ -78,8 +78,8 @@ export default function PointsPage() {
           <span style={{ fontSize: '20px', fontWeight: 600, opacity: 0.8 }}>P</span>
         </div>
         <div style={{
-          marginTop: 'var(--card-gap)', padding: '5px 7px', borderRadius: '12px',
-          background: 'rgba(255,255,255,0.1)', fontSize: '13px', lineHeight: 1.6,
+          marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '12px',
+          background: 'rgba(255,255,255,0.1)', fontSize: '13px', lineHeight: 'var(--body-leading)',
         }}>
           <div>💡 꿀팁 작성: <strong>+50P</strong> (일 3회)</div>
           <div>📸 생활공유: <strong>+30P</strong> (일 3회)</div>
@@ -112,14 +112,14 @@ export default function PointsPage() {
 
       {/* 포인트 내역 */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#526075' }}>불러오는 중...</div>
+        <div style={{ textAlign: 'center', padding: 'var(--card-padding)', color: '#526075' }}>불러오는 중...</div>
       ) : history.length === 0 ? (
         <div style={{
-          textAlign: 'center', padding: '20px 10px', background: '#fff',
+          textAlign: 'center', padding: 'var(--card-padding)', background: '#fff',
           borderRadius: '16px', color: '#526075', fontSize: '16px',
           boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
         }}>
-          <div style={{ fontSize: '40px', marginBottom: '12px' }}>📋</div>
+          <div style={{ fontSize: '40px', marginBottom: '4px' }}>📋</div>
           <div style={{ fontWeight: 700, color: '#64748b' }}>아직 내역이 없습니다</div>
           <div style={{ fontSize: '14px', marginTop: '4px' }}>활동하면 포인트가 쌓여요!</div>
         </div>
@@ -133,8 +133,8 @@ export default function PointsPage() {
             const isPositive = item.amount > 0
             return (
               <div key={item.id} style={{
-                display: 'flex', alignItems: 'center', gap: '12px',
-                padding: '14px 16px',
+                display: 'flex', alignItems: 'center', gap: '6px',
+                padding: '4px 8px', minHeight: '44px',
                 borderBottom: idx < history.length - 1 ? '1px solid #f8fafc' : 'none',
               }}>
                 <div style={{

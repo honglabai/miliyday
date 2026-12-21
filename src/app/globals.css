@@ -276,6 +276,11 @@ main, header { overflow-wrap: anywhere; }
 .menu-content {
   --card-gap: 6px;
   --subcard-gap: 4px;
+  --card-padding: 6px 8px;
+  --subcard-padding: 3px 5px;
+  /* 기존 줄 높이 1.5와 긴 본문 1.6의 70%. 글자 크기에 따라 함께 확대한다. */
+  --card-leading: 1.05;
+  --body-leading: 1.12;
   flex: 1;
   max-width: 100%;
   overflow-x: hidden;
@@ -288,14 +293,22 @@ main, header { overflow-wrap: anywhere; }
   gap: var(--card-gap);
 }
 .mili-subcards { gap: var(--subcard-gap); }
+.mili-stack, .mili-page { line-height: var(--card-leading); }
+.menu-content [role=dialog] { line-height: 1.5; }
 .mili-page { max-width: 480px; margin-inline: auto; }
 .mili-stack { display: grid; gap: var(--card-gap); max-width: 480px; margin: auto; color: #16243b; }
-.mili-panel { background: white; padding: 14px; border-radius: 18px; box-shadow: 0 3px 14px #1720380a; min-width: 0; }
+.mili-panel { background: white; padding: var(--card-padding, 14px); border-radius: 18px; box-shadow: 0 3px 14px #1720380a; min-width: 0; }
 .mili-hero { background: linear-gradient(125deg,#183b2a,#345c25); color: white; }
-.mili-stack h2 { font-size: 1.16rem; font-weight: 750; margin-bottom: 8px; }
-.mili-row, .mili-action { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; min-height: 44px; }
+.mili-stack h2 { font-size: 1.16rem; font-weight: 750; }
+.mili-panel h2 { margin-bottom: 4px; }
+.mili-row, .mili-action { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: center; justify-content: space-between; min-height: 44px; }
+.mili-panel div.mili-row { min-height: 28px; }
+.mili-panel [role=timer] { display: block; margin-block: 2px; }
 .mili-action { margin-top: 6px; padding: 5px 10px; border-radius: 12px; background: #e7f1e8; color: #245632; font-weight: bold; justify-content: center; width: 100%; }
+.menu-content .mili-action { margin-top: 4px; padding: 3px 6px; }
 summary { padding-block: 10px; cursor: pointer; }
+.mili-panel summary { padding-block: 3px; align-content: center; }
+.mili-panel details p { margin-top: 3px; line-height: var(--body-leading); }
 
 [role=dialog] > div { max-height: 95dvh; overflow-y: auto; }
 [role=dialog] { overflow-y: auto; }
@@ -344,7 +357,7 @@ summary { padding-block: 10px; cursor: pointer; }
 .mili-tabs button[aria-pressed=true] { background: #0f172a; color: #fff; }
 .mili-tabs button:focus-visible { outline-offset: -3px; }
 .mili-empty {
-  padding: 24px 10px;
+  padding: var(--card-padding);
   text-align: center;
   color: #526075;
   background: #fff;
@@ -365,7 +378,7 @@ summary { padding-block: 10px; cursor: pointer; }
   gap: 6px;
   min-width: 0;
 }
-.post-byline { padding: 8px 8px 6px; gap: 8px; }
+.post-byline { padding: 4px 8px 2px; }
 .post-avatar {
   display: grid;
   place-items: center;
@@ -377,7 +390,7 @@ summary { padding-block: 10px; cursor: pointer; }
   overflow: hidden;
 }
 .post-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.post-author { flex: 1; flex-wrap: wrap; row-gap: 0; color: #526075; font-size: 13px; }
+.post-author { flex: 1; flex-wrap: wrap; row-gap: 2px; color: #526075; font-size: 13px; }
 .post-author strong { font-size: 15px; color: #16243b; }
 .post-time { flex-basis: 100%; }
 .post-label {
@@ -393,25 +406,27 @@ summary { padding-block: 10px; cursor: pointer; }
 .post-tools { flex: none; gap: 4px; font-size: 13px; color: #526075; }
 .post-tools button { cursor: pointer; border-radius: 6px; border: 1px solid #e2e8f0; }
 .post-tools button:last-child { color: #b91c1c; background: #fee2e2; border-color: transparent; }
-.post-body { padding: 4px 16px 12px; }
+.post-body { padding: 2px 8px 5px; }
+.post-body h3 { margin-bottom: 3px; }
+.post-body p { line-height: var(--body-leading); }
 .post-actions {
   flex-wrap: wrap;
-  gap: 0 16px;
-  padding: 12px 16px;
+  gap: 0 8px;
+  padding: 0 8px;
   border-top: 1px solid #f1f5f9;
 }
 .post-actions button { justify-content: center; }
+.post-actions button:focus-visible { outline-offset: -3px; }
 .post-share { margin-left: auto; }
-.post-comments { padding: 6px 8px; background: #f8fafc; border-top: 1px solid #f1f5f9; }
-.post-comment { display: flex; gap: 8px; margin-bottom: 10px; }
+.post-comments { padding: 4px 8px; background: #f8fafc; border-top: 1px solid #f1f5f9; }
+.post-comment { display: flex; gap: 6px; margin-bottom: 4px; line-height: var(--body-leading); }
 @media (max-width: 359px) {
   .post-byline { gap: 4px; }
-  .post-actions { gap: 0 8px; padding-inline: 10px; }
 }
 
 .profile-post {
   width: 100%;
-  padding: 8px;
+  padding: var(--card-padding);
   text-align: left;
   cursor: pointer;
   background: white;
@@ -420,6 +435,6 @@ summary { padding-block: 10px; cursor: pointer; }
   box-shadow: 0 2px 8px #0f172a05;
 }
 .profile-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 13px; color: #526075; }
-.profile-post strong { display: block; margin-block: 6px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.profile-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #526075; font-size: 14px; margin-bottom: 8px; }
-.mili-message { display: block; min-height: 44px; text-align: center; }
+.profile-post strong { display: block; margin-block: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #526075; font-size: 14px; margin-bottom: 4px; line-height: var(--body-leading); }
+.mili-message { display: block; min-height: 44px; text-align: center; align-content: center; }

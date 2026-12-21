@@ -280,7 +280,7 @@ export default function SharePage() {
                     </div>
                   </div>
                 ) : f.caption && (
-                  <p className="post-body" style={{ margin: 0, fontSize: '16px', color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                  <p className="post-body" style={{ margin: 0, fontSize: '16px', color: '#334155', whiteSpace: 'pre-wrap' }}>
                     {f.caption}
                   </p>
                 )}
