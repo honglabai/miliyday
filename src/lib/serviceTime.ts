@@ -18,7 +18,7 @@ export function calculateServiceTime(enlistDate: string, serviceMonths: number, 
     remainingMs,
     totalDays: totalMs / DAY_MS,
     remainingDays: Math.ceil(remainingMs / DAY_MS),
-    percent: Math.round((elapsedMs / totalMs) * 1000) / 10,
+    percent: remainingMs === 0 ? 100 : Math.min(99.9, Math.round((elapsedMs / totalMs) * 1000) / 10),
   }
 }
 
@@ -35,4 +35,12 @@ export function formatElapsedTime(elapsedMs: number) {
 
 export function formatRemainingTime(remainingMs: number) {
   return formatElapsedTime(Math.ceil(Math.max(0, remainingMs) / 100) * 100)
+}
+
+export function koreaDate(now = new Date()) {
+  return new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10)
+}
+
+export function calendarStart(date: string) {
+  return new Date(date + 'T08:00:00+09:00').toISOString().replace(/[-:]/g, '').replace('.000', '')
 }

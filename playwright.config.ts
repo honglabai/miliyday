@@ -7,7 +7,10 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   reporter: 'list',
-  use: { headless: true, viewport: { width: 390, height: 844 } },
+  webServer: process.env.MILI_E2E ? {
+    command: 'node tests/serve.mjs', port: 4186, reuseExistingServer: false
+  } : undefined,
+  use: { baseURL: 'http://127.0.0.1:4186', headless: true, viewport: { width: 390, height: 844 } },
   projects: [
     { name: 'Mobile Chrome', use: { ...devices['Pixel 5'] } },
   ],

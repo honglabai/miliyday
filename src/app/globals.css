@@ -162,7 +162,7 @@ select {
 .rank-card {
   background: var(--surface);
   border-radius: 16px;
-  padding: 20px;
+  padding: 10px;
   box-shadow: 0 4px 16px rgba(11, 110, 253, 0.08);
 }
 
@@ -172,7 +172,7 @@ select {
 
 .rank-card-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--foreground);
 }
@@ -188,7 +188,7 @@ select {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 12px 8px;
+  padding: 6px 4px;
   border: 2px solid var(--bottom-nav-border);
   border-radius: 12px;
   background: var(--background);
@@ -214,7 +214,7 @@ select {
 }
 
 .rank-label {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -227,16 +227,16 @@ select {
   display: inline-block;
   background: linear-gradient(135deg, var(--accent-army), #3b82f6);
   color: #fff;
-  padding: 8px 20px;
+  padding: 4px 10px;
   border-radius: 24px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(11, 110, 253, 0.25);
 }
 
 /* Section Title */
 .section-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--foreground);
   margin: 0 0 12px;
@@ -251,16 +251,34 @@ select {
 .card {
   background: var(--surface);
   border-radius: 12px;
-  padding: 16px;
+  padding: 8px;
   box-shadow: 0 6px 18px rgba(11, 110, 253, 0.06);
 }
 
 .small-muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 /* spacing utility */
 .mt-4 {
   margin-top: 16px;
 }
+
+:root { --nav-height: calc(64px + env(safe-area-inset-bottom, 0px)); }
+button, input:not([type=checkbox], [type=radio], [type=range]), select, summary { min-height: 44px; }
+button { min-width: 44px; }
+button:disabled { cursor: not-allowed; }
+input, select, textarea { min-width: 0; max-width: 100%; }
+:focus-visible { outline: 3px solid #2155cb !important; outline-offset: 2px; }
+main, header { overflow-wrap: anywhere; }
+.mili-stack { display: grid; gap: 12px; max-width: 480px; margin: auto; color: #16243b; }
+.mili-panel { background: white; padding: 14px; border-radius: 18px; box-shadow: 0 3px 14px #1720380a; min-width: 0; }
+.mili-hero { background: linear-gradient(125deg,#183b2a,#345c25); color: white; }
+.mili-stack h2 { font-size: 1.16rem; font-weight: 750; margin-bottom: 8px; }
+.mili-row, .mili-action { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; min-height: 44px; }
+.mili-action { margin-top: 6px; padding: 5px 10px; border-radius: 12px; background: #e7f1e8; color: #245632; font-weight: bold; justify-content: center; width: 100%; }
+summary { padding-block: 10px; cursor: pointer; }
+
+[role=dialog] > div { max-height: 95dvh; overflow-y: auto; }
+[role=dialog] { overflow-y: auto; }

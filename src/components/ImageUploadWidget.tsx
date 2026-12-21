@@ -19,14 +19,14 @@ export default function ImageUploadWidget({ onUpload }:{ onUpload?: (file:File)=
     canvas.toBlob((blob)=>{
       if(!blob) return
       const clean = new File([blob], f.name, { type: 'image/jpeg' })
-      onUpload && onUpload(clean)
+      onUpload?.(clean)
       URL.revokeObjectURL(url)
     }, 'image/jpeg', 0.9)
   }
 
   return (
     <div className="mt-2">
-      <label className="inline-flex items-center gap-2 bg-white px-3 py-2 rounded-md shadow-sm text-sm">
+      <label className="inline-flex items-center gap-2 bg-white px-1.5 py-1 rounded-md shadow-sm text-base">
         <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
         업로드 (EXIF 제거)
       </label>

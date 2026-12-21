@@ -1,13 +1,17 @@
 "use client"
-import React, { useEffect, useState, useRef } from 'react'
-import { useAuth } from '@/components/AuthProvider'
+import { useModal } from '@/lib/useModal'
+import { SITE_URL } from '@/constants/site'
+import { usePostList, setReaction } from '@/lib/usePostList'
+import React, { useState, useRef } from 'react'
+import { useAuth, isAdmin } from '@/components/AuthProvider'
 import RankIcon, { type Branch, type RankLevel } from '@/components/RankIcon'
 import { calcAutoRank, RANK_LABELS } from '@/lib/rankUtils'
 import {
-  type FeedItem, loadFeed, addPost, toggleLike, isPostLiked, formatTimeAgo, deleteFeedPost, editFeedPost,
+  type FeedItem, loadFeed, addPost, formatTimeAgo, deleteFeedPost, editFeedPost,
   loadFeedComments, addFeedComment
 } from '@/lib/shareUtils'
 import { earnContentReward } from '@/lib/pointUtils'
+import type { Visibility } from '@/types/database'
 
 const VISIBILITY_MAP: Record<string, { label: string; icon: string }> = {
   public: { label: '전체공개', icon: '🌐' },
@@ -20,17 +24,20 @@ export default function SharePage() {
 
   // Profile derived data
   const userName = profile?.nickname || profile?.display_name || '사용자'
-  const userAvatar = profile?.avatar_url || ''
   const userBranch = (profile?.branch as Branch) || 'army'
   const enlistDate = profile?.enlist_date || ''
   const userRank = enlistDate ? calcAutoRank(enlistDate, userBranch) : ((profile?.rank_level as RankLevel) || 1)
 
-  const [feed, setFeed] = useState<FeedItem[]>([])
-  const [loading, setLoading] = useState(true)
+  // 관리자 판정은 profiles.role 만 근거로 한다.
+  // 닉네임은 본인이 수정할 수 있으므로 권한 근거가 될 수 없다.
+  const isAdminUser = isAdmin(profile)
+
+  const {rows:feed,setRows:setFeed,loading,failed,more,read,postId} =
+    usePostList<FeedItem>(loadFeed, '전체', user?.id, profile?.connected_soldier_id)
 
   const [showModal, setShowModal] = useState(false)
   const [caption, setCaption] = useState('')
-  const [visibility, setVisibility] = useState<'public' | 'connections' | 'private'>('connections')
+  const [visibility, setVisibility] = useState<Visibility>('connections')
   const [images, setImages] = useState<string[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [pointToast, setPointToast] = useState('')
@@ -44,15 +51,7 @@ export default function SharePage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true)
-      const feedData = await loadFeed()
-      setFeed(feedData)
-      setLoading(false)
-    }
-    load()
-  }, [])
+  useModal(showModal, setShowModal, isSubmitting)
 
   // --- Photo Upload Handling ---
   const compressImage = (file: File): Promise<string> => {
@@ -109,6 +108,7 @@ export default function SharePage() {
 
   // --- Post Submission ---
   const handleSubmit = async () => {
+    if (isSubmitting) return
     if (!caption.trim() && images.length === 0) return
     if (!user) { alert('로그인이 필요합니다'); return }
     setIsSubmitting(true)
@@ -120,16 +120,21 @@ export default function SharePage() {
       visibility: visibility,
     })
 
+    if (!newPost) {
+      setIsSubmitting(false)
+      return alert('저장하지 못했습니다. 사진과 공개 범위를 확인하고 다시 시도해 주세요.')
+    }
     if (newPost) {
       setFeed(prev => [newPost, ...prev])
 
-      // 포인트 적립
-      if (user?.id) {
-        const result = await earnContentReward(user.id, 'feed_reward', newPost.id)
-        if (result.earned) {
-          setPointToast(`💰 ${result.points}P 적립! (오늘 ${result.remaining}회 남음)`)
-          setTimeout(() => setPointToast(''), 3000)
-        }
+      // 포인트 적립 (대상은 DB 함수가 auth.uid() 로 판정한다)
+      const result = await earnContentReward('feed_reward', newPost.id)
+      if (result.failed) {
+        setPointToast('글 저장 완료 · 포인트 지급 여부를 확인하지 못했습니다.')
+        setTimeout(() => setPointToast(''), 5000)
+      } else if (result.earned) {
+        setPointToast(`💰 ${result.points}P 적립! (오늘 ${result.remaining}회 남음)`)
+        setTimeout(() => setPointToast(''), 3000)
       }
     }
 
@@ -143,10 +148,11 @@ export default function SharePage() {
 
   // --- External Sharing ---
   const handleShare = async (post: FeedItem) => {
+    if (post.visibility !== 'public') return
     const shareData = {
-      title: `${post.ownerName}님의 슬기로운 병영생활`,
+      title: `${post.ownerNickname || '용사'}님의 슬기로운 병영생활`,
       text: post.caption,
-      url: window.location.href,
+      url: SITE_URL + '/share?post=' + encodeURIComponent(post.id),
     }
 
     try {
@@ -164,8 +170,9 @@ export default function SharePage() {
   // --- Like Toggle ---
   const handleLike = async (id: string) => {
     if (!user) return
-    const result = await toggleLike(id, user.id)
-    setFeed(prev => prev.map(p => p.id === id ? { ...p, likes: result.newCount } : p))
+    const desired = !feed.find(row => row.id === id)?.liked
+    const count = await setReaction(id,true,desired)
+    if (count !== null) setFeed(prev => prev.map(p => p.id === id ? { ...p, liked:desired, likes:count } : p))
   }
 
   // --- Comment Handling ---
@@ -178,6 +185,7 @@ export default function SharePage() {
 
     // If opening, load comments
     const commentsList = await loadFeedComments(post.id)
+    if (!commentsList) return alert('댓글을 불러오지 못했습니다. 다시 시도해 주세요.')
     setFeed(prev => prev.map(p => p.id === post.id ? { ...p, showComments: true, commentsList } : p))
   }
 
@@ -199,30 +207,31 @@ export default function SharePage() {
         return p
       }))
       setCommentInputs(prev => ({ ...prev, [post.id]: '' }))
-    }
+    } else alert('댓글을 저장하지 못했습니다.')
   }
 
   return (
     <div style={{ maxWidth: '480px', margin: '0 auto' }}>
-      <h2 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <span style={{ fontSize: '16px' }}>📸</span> 생활공유
+      <h2 style={{ margin: '0 0 16px', fontSize: '18px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <span style={{ fontSize: '18px' }}>📸</span> 생활공유
       </h2>
 
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#9ca3af' }}>불러오는 중...</div>
+      {postId && <a className="mili-action" href="/share">전체 목록 보기</a>}
+      {failed && <button className="mili-action" disabled={loading} onClick={() => read(feed.length)}>조회 실패 · 다시 시도</button>}
+      {failed && !feed.length ? null : !loading && postId && !feed.length ? <p>글을 찾을 수 없거나 읽을 권한이 없습니다.</p> : loading && !feed.length ? (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#526075' }}>불러오는 중...</div>
       ) : feed.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px', background: '#fff', borderRadius: '16px', color: '#9ca3af', fontSize: '14px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+        <div style={{ textAlign: 'center', padding: '30px 10px', background: '#fff', borderRadius: '16px', color: '#526075', fontSize: '16px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
           <div style={{ fontSize: '40px', marginBottom: '12px' }}>📷</div>
           <div style={{ fontWeight: 700, color: '#64748b', marginBottom: '4px' }}>아직 첫 소식이 없네요!</div>
-          <div style={{ fontSize: '12px' }}>오른쪽 아래 ➕ 버튼을 눌러 사진을 올려보세요.</div>
+          <div style={{ fontSize: '14px' }}>오른쪽 아래 ➕ 버튼을 눌러 사진을 올려보세요.</div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {feed.map(f => {
             const vis = VISIBILITY_MAP[f.visibility] || VISIBILITY_MAP.connections
             const isOwner = user?.id === f.ownerId
-            const isAdmin = profile?.nickname === '관리자' || profile?.display_name === '관리자'
-            
+
             return (
               <div key={f.id} style={{
                 background: '#fff', borderRadius: '16px', overflow: 'hidden',
@@ -248,31 +257,31 @@ export default function SharePage() {
                       )}
                     </div>
                     <div>
-                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
                         {f.ownerNickname || f.ownerName}
                       </div>
-                      <div style={{ fontSize: '11px', color: '#9ca3af' }}>
+                      <div style={{ fontSize: '13px', color: '#526075' }}>
                         {formatTimeAgo(f.createdAt)}
                       </div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{
-                      fontSize: '10px', fontWeight: 600, padding: '4px 8px',
+                      fontSize: '12px', fontWeight: 600, padding: '3px 4px',
                       borderRadius: '8px', background: '#f8fafc', color: '#64748b',
                       border: '1px solid #f1f5f9'
                     }}>
                       {vis.icon} {vis.label}
                     </span>
-                    {(isOwner || isAdmin) && (
+                    {(isOwner || isAdminUser) && (
                       <div style={{ display: 'flex', gap: '4px' }}>
                         {isOwner && (
                           <button onClick={() => {
                             setEditingPostId(f.id)
                             setEditingCaption(f.caption)
                           }} style={{
-                            border: '1px solid #e2e8f0', background: '#fff', fontSize: '11px',
-                            color: '#64748b', cursor: 'pointer', padding: '4px 8px', borderRadius: '8px'
+                            border: '1px solid #e2e8f0', background: '#fff', fontSize: '13px',
+                            color: '#64748b', cursor: 'pointer', padding: '3px 4px', borderRadius: '8px'
                           }}>수정</button>
                         )}
                         <button onClick={async () => {
@@ -280,8 +289,8 @@ export default function SharePage() {
                           const success = await deleteFeedPost(f.id)
                           if (success) setFeed(prev => prev.filter(p => p.id !== f.id))
                         }} style={{
-                          border: 'none', background: '#fee2e2', fontSize: '11px',
-                          color: '#ef4444', cursor: 'pointer', padding: '4px 8px', borderRadius: '8px'
+                          border: 'none', background: '#fee2e2', fontSize: '13px',
+                          color: '#ef4444', cursor: 'pointer', padding: '3px 4px', borderRadius: '8px'
                         }}>삭제</button>
                       </div>
                     )}
@@ -294,10 +303,10 @@ export default function SharePage() {
                     <textarea 
                       value={editingCaption} 
                       onChange={(e) => setEditingCaption(e.target.value)}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', resize: 'vertical', minHeight: '60px' }}
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '16px', resize: 'vertical', minHeight: '60px' }}
                     />
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
-                      <button onClick={() => setEditingPostId(null)} style={{ padding: '6px 12px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', fontSize: '12px', cursor: 'pointer' }}>취소</button>
+                      <button onClick={() => setEditingPostId(null)} style={{ padding: '4px 6px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', fontSize: '14px', cursor: 'pointer' }}>취소</button>
                       <button onClick={async () => {
                         const success = await editFeedPost(f.id, editingCaption)
                         if (success) {
@@ -306,12 +315,12 @@ export default function SharePage() {
                         } else {
                           alert('수정 중 오류가 발생했습니다.')
                         }
-                      }} style={{ padding: '6px 12px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', fontSize: '12px', cursor: 'pointer' }}>저장</button>
+                      }} style={{ padding: '4px 6px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', fontSize: '14px', cursor: 'pointer' }}>저장</button>
                     </div>
                   </div>
                 ) : f.caption && (
                   <div style={{ padding: '4px 16px 12px' }}>
-                    <p style={{ margin: 0, fontSize: '14px', color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                    <p style={{ margin: 0, fontSize: '16px', color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
                       {f.caption}
                     </p>
                   </div>
@@ -339,7 +348,7 @@ export default function SharePage() {
                 )}
 
                 {f.images && f.images.length > 1 && (
-                  <div style={{ textAlign: 'center', fontSize: '10px', color: '#cbd5e1', marginTop: '4px' }}>
+                  <div style={{ textAlign: 'center', fontSize: '12px', color: '#cbd5e1', marginTop: '4px' }}>
                     ← 옆으로 밀어서 사진 더 보기 →
                   </div>
                 )}
@@ -348,27 +357,27 @@ export default function SharePage() {
                 <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '20px' }}>
                   <button onClick={() => handleLike(f.id)} style={{
                     display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
-                    fontSize: '13px', color: (user && isPostLiked(f.id, user.id)) ? '#ef4444' : '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
+                    fontSize: '15px', color: (user && f.liked) ? '#ef4444' : '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
                   }}>
-                    {(user && isPostLiked(f.id, user.id)) ? '❤️' : '🤍'} 좋아요 {f.likes > 0 && f.likes}
+                    {(user && f.liked) ? '❤️' : '🤍'} 좋아요 {f.likes > 0 && f.likes}
                   </button>
                   <button onClick={() => handleToggleComments(f)} style={{
                     display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
-                    fontSize: '13px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
+                    fontSize: '15px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
                   }}>
                     💬 댓글 {f.comments > 0 && f.comments}
                   </button>
-                  <button onClick={() => handleShare(f)} style={{
+                  {f.visibility === 'public' && <button onClick={() => handleShare(f)} style={{
                     display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
-                    fontSize: '13px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0, marginLeft: 'auto'
+                    fontSize: '15px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0, marginLeft: 'auto'
                   }}>
                     📤 공유
-                  </button>
+                  </button>}
                 </div>
 
                 {/* Comments Section */}
                 {f.showComments && (
-                  <div style={{ background: '#f8fafc', padding: '12px 16px', borderTop: '1px solid #f1f5f9' }}>
+                  <div style={{ background: '#f8fafc', padding: '6px 8px', borderTop: '1px solid #f1f5f9' }}>
                     {f.commentsList?.map(c => (
                       <div key={c.id} style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
                         <div style={{
@@ -380,12 +389,12 @@ export default function SharePage() {
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ display: 'flex', gap: '6px', alignItems: 'baseline' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>
+                            <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
                               {c.userName}
                             </span>
-                            <span style={{ fontSize: '10px', color: '#9ca3af' }}>{formatTimeAgo(c.createdAt)}</span>
+                            <span style={{ fontSize: '12px', color: '#526075' }}>{formatTimeAgo(c.createdAt)}</span>
                           </div>
-                          <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>{c.body}</div>
+                          <div style={{ fontSize: '15px', color: '#475569', marginTop: '2px' }}>{c.body}</div>
                         </div>
                       </div>
                     ))}
@@ -397,13 +406,13 @@ export default function SharePage() {
                         onChange={(e) => setCommentInputs(prev => ({ ...prev, [f.id]: e.target.value }))}
                         onKeyDown={(e) => { if(e.key === 'Enter') handleAddComment(f) }}
                         style={{
-                          flex: 1, padding: '8px 12px', borderRadius: '16px', border: '1px solid #e2e8f0',
-                          fontSize: '13px', outline: 'none'
+                          flex: 1, padding: '4px 6px', borderRadius: '16px', border: '1px solid #e2e8f0',
+                          fontSize: '16px', outline: 'none'
                         }}
                       />
                       <button onClick={() => handleAddComment(f)} style={{
-                        padding: '6px 14px', borderRadius: '16px', border: 'none',
-                        background: '#10b981', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer'
+                        padding: '4px 7px', borderRadius: '16px', border: 'none',
+                        background: '#10b981', color: '#fff', fontSize: '14px', fontWeight: 600, cursor: 'pointer'
                       }}>등록</button>
                     </div>
                   </div>
@@ -414,6 +423,7 @@ export default function SharePage() {
         </div>
       )}
 
+      {more && !failed && <button className="mili-action" disabled={loading} onClick={() => read(feed.length)}>더 보기</button>}
       {/* Floating Action Button */}
       {!showModal && (
         <button onClick={() => setShowModal(true)} style={{
@@ -429,7 +439,7 @@ export default function SharePage() {
 
       {/* --- Write Post Modal --- */}
       {showModal && (
-        <div style={{
+        <div role="dialog" aria-modal="true" aria-label="글쓰기" style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100,
           background: '#fff', display: 'flex', flexDirection: 'column',
           animation: 'slideUp 0.3s ease-out',
@@ -437,16 +447,16 @@ export default function SharePage() {
           {/* Modal Header */}
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            padding: '16px', borderBottom: '1px solid #f1f5f9'
+            padding: '8px', borderBottom: '1px solid #f1f5f9'
           }}>
-            <button onClick={() => setShowModal(false)} style={{ border: 'none', background: 'none', fontSize: '16px', color: '#0f172a', fontWeight: 700, padding: 0 }}>✕</button>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>글 쓰기</h3>
+            <button onClick={() => setShowModal(false)} style={{ border: 'none', background: 'none', fontSize: '18px', color: '#0f172a', fontWeight: 700, padding: 0 }}>✕</button>
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>글 쓰기</h3>
             <button
               onClick={handleSubmit}
               disabled={isSubmitting || (!caption.trim() && images.length === 0)}
               style={{
                 border: 'none', background: isSubmitting || (!caption.trim() && images.length === 0) ? '#e2e8f0' : '#10b981',
-                color: '#fff', fontSize: '14px', fontWeight: 700, padding: '6px 14px', borderRadius: '16px',
+                color: '#fff', fontSize: '16px', fontWeight: 700, padding: '4px 7px', borderRadius: '16px',
                 transition: 'all 0.2s'
               }}
             >
@@ -455,7 +465,7 @@ export default function SharePage() {
           </div>
 
           {/* User Info & Visibility */}
-          <div style={{ padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{
                 width: '36px', height: '36px', borderRadius: '50%',
@@ -464,17 +474,17 @@ export default function SharePage() {
               }}>
                 <RankIcon level={userRank as RankLevel} branch={userBranch as Branch} size={22} />
               </div>
-              <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+              <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
                 {RANK_LABELS[userRank as RankLevel]} {userName}
               </div>
             </div>
 
             <select
               value={visibility}
-              onChange={e => setVisibility(e.target.value as any)}
+              onChange={e => setVisibility(e.target.value as Visibility)}
               style={{
-                padding: '6px 10px', borderRadius: '8px', border: '1px solid #e2e8f0',
-                background: '#f8fafc', fontSize: '12px', fontWeight: 600, color: '#475569',
+                padding: '4px 5px', borderRadius: '8px', border: '1px solid #e2e8f0',
+                background: '#f8fafc', fontSize: '16px', fontWeight: 600, color: '#475569',
                 outline: 'none'
               }}
             >
@@ -490,14 +500,14 @@ export default function SharePage() {
             onChange={e => setCaption(e.target.value)}
             placeholder="무슨 일이 일어나고 있나요? 전우들이나 가족, 지인들에게 근황을 전해보세요."
             style={{
-              flex: 1, border: 'none', padding: '0 16px', fontSize: '16px', lineHeight: 1.5,
+              flex: 1, border: 'none', padding: '0 8px', fontSize: '18px', lineHeight: 1.5,
               color: '#0f172a', resize: 'none', outline: 'none'
             }}
           />
 
           {/* Image Previews */}
           {images.length > 0 && (
-            <div style={{ display: 'flex', gap: '8px', padding: '16px', overflowX: 'auto', borderTop: '1px solid #f8fafc' }}>
+            <div style={{ display: 'flex', gap: '8px', padding: '8px', overflowX: 'auto', borderTop: '1px solid #f8fafc' }}>
               {images.map((img, idx) => (
                 <div key={idx} style={{ position: 'relative', width: '80px', height: '80px', flexShrink: 0, borderRadius: '8px', overflow: 'hidden' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -518,14 +528,14 @@ export default function SharePage() {
 
           {/* Toolbar Setup */}
           <div style={{
-            padding: '12px 16px', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: '16px',
+            padding: '6px 8px', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: '16px',
             background: '#f8fafc'
           }}>
             <button
               onClick={() => fileInputRef.current?.click()}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', fontSize: '14px', color: '#10b981', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', fontSize: '16px', color: '#10b981', fontWeight: 700, cursor: 'pointer', padding: 0 }}
             >
-              <span style={{ fontSize: '20px' }}>📸</span> 사진 첨부
+              <span style={{ fontSize: '22px' }}>📸</span> 사진 첨부
             </button>
             <input
               type="file"
@@ -551,8 +561,8 @@ export default function SharePage() {
       {pointToast && (
         <div style={{
           position: 'fixed', bottom: '80px', left: '50%', transform: 'translateX(-50%)',
-          background: '#0f172a', color: '#fff', padding: '10px 20px', borderRadius: '12px',
-          fontSize: '13px', fontWeight: 700, zIndex: 100,
+          background: '#0f172a', color: '#fff', padding: '5px 10px', borderRadius: '12px',
+          fontSize: '15px', fontWeight: 700, zIndex: 100,
           boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
         }}>
           {pointToast}

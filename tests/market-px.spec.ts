@@ -16,7 +16,13 @@ test('슬병PX 메뉴에서 PX 가이드를 가운데 화면에 표시한다', a
 
   page.on('dialog', (dialog) => dialog.dismiss())
 
-  await page.goto('http://127.0.0.1:3000/')
+  let loads = 0
+  await page.route('https://pxguide.zeromorow.chatgpt.site/**', route => {
+    loads++
+    return route.fulfill({contentType:'text/html',body:'<button>찜목록</button><button>장바구니</button>'})
+  })
+  await page.route('https://*.supabase.co/**', route => route.fulfill({json:[]}))
+  await page.goto('/')
   await page.getByRole('link', { name: /슬병PX/ }).click()
 
   await expect(page).toHaveURL(/\/market$/)
@@ -35,6 +41,7 @@ test('슬병PX 메뉴에서 PX 가이드를 가운데 화면에 표시한다', a
     expect(frame!.y).toBeCloseTo(header!.y + header!.height, 0)
     expect(frame!.y + frame!.height).toBeCloseTo(nav!.y, 0)
   }
+  expect(loads).toBe(1)
   await expect
     .poll(() =>
       page.frames().some((frame) =>
