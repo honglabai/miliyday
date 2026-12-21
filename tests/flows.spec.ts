@@ -214,3 +214,52 @@ test('탈퇴 전 삭제 범위를 안내하고 본인 확인 후 기기 기록�
   await expect(page).toHaveURL(/onboarding/)
   expect(await page.evaluate(() => localStorage.getItem('mili_rank_test-user'))).toBeNull()
 })
+
+test('커뮤니티와 혜택은 실선으로 구분하고 짧은 글 네 건과 동작 버튼을 한 화면에 표시한다', async ({ page }) => {
+  await guest(page)
+  const rows = Array.from({length: 6}, (_, i) => ({
+    id: String(i), user_id: 'writer', title: '휴가 준비 ' + i, body: '출발 전에 일정을 확인해 주세요.',
+    profiles: profile, created_at: '2026-12-01T00:00:00Z', category: '꿀팁', likes_count: 2, comments_count: 1
+  }))
+  await page.route('https://*.supabase.co/**', r => r.fulfill({json: rows}))
+  await page.setViewportSize({width:390, height:844})
+  for (const path of ['/board', '/benefits']) {
+    await page.goto(path)
+    const posts = page.locator('article')
+    await expect(posts).toHaveCount(rows.length)
+    await expect(posts.nth(1)).toHaveCSS('border-top-style', 'solid')
+    await expect(posts.nth(1)).toHaveCSS('border-top-width', '1px')
+    await expect(posts.nth(1)).toHaveCSS('border-radius', '0px')
+    await expect(posts.nth(1)).toHaveCSS('box-shadow', 'none')
+    const bottom = await posts.nth(3).evaluate(el => el.getBoundingClientRect().bottom)
+    const nav = await page.getByRole('navigation').boundingBox()
+    expect(bottom).toBeLessThanOrEqual(nav!.y)
+    const actions = await posts.first().getByRole('button').evaluateAll(buttons =>
+      buttons.map(button => button.getBoundingClientRect().height))
+    expect(actions.length).toBeGreaterThanOrEqual(4)
+    expect(Math.min(...actions)).toBeGreaterThanOrEqual(44)
+    await page.setViewportSize({width:320, height:844})
+    await page.getByRole('button', {name:'전체', exact:true}).click()
+    expect(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy()
+    await page.setViewportSize({width:390, height:844})
+  }
+})
+
+test('생활공유 글쓰기는 목록 위에 있고 사진과 본문이 그대로 표시된다', async ({page}) => {
+  await member(page)
+  await page.route('**/rpc/visible_feed**', route => route.fulfill({json:[{
+    id:'1', user_id:profile.id, visibility:'public', profiles: profile, caption:'생활공유 본문',
+    images:['/icon.png', '/icon-192.png'], created_at:'2026-12-01T00:00:00Z'
+  }]}))
+  await page.goto('/share')
+  const article = page.locator('article')
+  await expect(article).toContainText('생활공유 본문')
+  await expect(article.getByAltText('post')).toHaveCount(2)
+  const write = page.getByRole('button',{name:/글쓰기/})
+  const bounds = await write.boundingBox()
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual((await article.boundingBox())!.y)
+  await write.click()
+  await expect(page.getByRole('dialog',{name:'글쓰기'})).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})

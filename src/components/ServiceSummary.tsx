@@ -57,11 +57,11 @@ export default function ServiceSummary({ detail = false }: { detail?: boolean })
   const end = calculateServiceTime(date, SERVICE_MONTHS[branch], now).dischargeDate
 
   return <>
-    <section className="mili-panel mili-hero">
+    <section className="mili-summary mili-hero">
       <h2>{soldier?.nickname || '용사'} · {BRANCHES.find(b => b.value === branch)?.label} {RANK_LABELS[rank]}</h2>
       <MiliDDay key={date + branch} enlistmentDate={date} branch={branch} />
     </section>
-    <section className="mili-panel">
+    <section className="mili-panel mili-rows">
       {isGuest ? <Link className="mili-row" href="/mypage">로그인 후 휴가를 관리할 수 있어요 ›</Link>
         : soldier?.id && <VacationSummary key={soldier.id} id={soldier.id} shared={!own} />}
       {next && <div className="mili-row"><b>다음 진급</b><span>{RANK_LABELS[next.level]} · {next.date}</span></div>}

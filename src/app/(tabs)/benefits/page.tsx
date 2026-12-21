@@ -1,4 +1,5 @@
 "use client"
+import PostByline from '@/components/PostByline'
 import { useModal } from '@/lib/useModal'
 import { SITE_URL } from '@/constants/site'
 import { usePostList, setReaction, loadBoardPage, type PageQuery } from '@/lib/usePostList'
@@ -7,7 +8,7 @@ import React, { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useAuth, isAdmin } from '@/components/AuthProvider'
 import { earnContentReward } from '@/lib/pointUtils'
-import RankIcon, { RANKS, BRANCHES, type Branch, type RankLevel } from '@/components/RankIcon'
+import RankIcon, { type Branch, type RankLevel } from '@/components/RankIcon'
 import type { AuthorSummary, CommentRow, PostRow } from '@/types/database'
 
 interface Comment extends CommentRow {
@@ -28,11 +29,11 @@ const readPage = (args: PageQuery) => loadBoardPage('benefits',args)
 const CATEGORIES = ['전체', 'PX핫템', '병영혜택', '할인정보', '행사안내', '프로모션']
 
 const categoryColors: Record<string, string> = {
-  'PX핫템': '#f59e0b',
-  '할인정보': '#0b6efd',
-  '행사안내': '#10b981',
-  '프로모션': '#8b5cf6',
-  '병영혜택': '#ec4899',
+  'PX핫템': '#99560a',
+  '할인정보': '#195dbe',
+  '행사안내': '#067659',
+  '프로모션': '#7047be',
+  '병영혜택': '#b82f71',
 }
 
 // 렌더 시점 기준 상대 시각. 컴포넌트 상태에 의존하지 않으므로 모듈 스코프에 둔다.
@@ -262,103 +263,60 @@ export default function BenefitsPage() {
   }
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', paddingBottom: '40px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+    <div className="mili-feed">
+      <div className="mili-heading">
         <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>🎁 슬병혜택</h2>
         <button onClick={() => {
           setNewCategory(activeCategory === '전체' ? 'PX핫템' : activeCategory);
           setShowModal(true);
-        }} style={{
-          padding: '4px 8px', borderRadius: '20px', border: 'none',
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', color: '#fff',
-          fontSize: '15px', fontWeight: 700, cursor: 'pointer',
-          boxShadow: '0 2px 8px rgba(99,102,241,0.3)',
         }}>✏️ 글쓰기</button>
       </div>
 
-      {/* 카테고리 필터 */}
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', overflowX: 'auto', paddingBottom: '4px' }}>
+      <div className="mili-tabs">
         {CATEGORIES.map(cat => (
-          <button key={cat} onClick={() => setActiveCategory(cat)} style={{
-            padding: '4px 7px', borderRadius: '16px', border: 'none',
-            background: activeCategory === cat ? '#0f172a' : '#f1f5f9',
-            color: activeCategory === cat ? '#fff' : '#64748b',
-            fontSize: '14px', fontWeight: 600, cursor: 'pointer',
-            whiteSpace: 'nowrap', transition: 'all 0.2s', flexShrink: 0
-          }}>{cat}</button>
+          <button key={cat} onClick={() => setActiveCategory(cat)} aria-pressed={activeCategory === cat}>
+            {cat}
+          </button>
         ))}
       </div>
 
       {postId && <a className="mili-action" href="/benefits">전체 목록 보기</a>}
       {failed && <button className="mili-action" disabled={loading} onClick={() => read(posts.length)}>조회 실패 · 다시 시도</button>}
       {failed && !posts.length ? null : !loading && postId && !posts.length ? <p>글을 찾을 수 없거나 읽을 권한이 없습니다.</p> : loading && !posts.length ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#526075' }}>불러오는 중...</div>
+        <div className="mili-empty">불러오는 중...</div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#526075', fontSize: '16px' }}>
+        <div className="mili-empty">
           아직 작성된 혜택 정보가 없습니다
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div>
           {filtered.map(p => {
-            const authorName = p.profiles?.nickname || '익명'
+            const author = p.profiles
             return (
-              <article key={p.id} style={{
-                background: '#fff', borderRadius: '16px', border: '1px solid #f1f5f9',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.02)', overflow: 'hidden'
-              }}>
-                {/* 헤더 */}
-                <div style={{ padding: '8px 8px 6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '50%',
-                    background: p.profiles?.avatar_url ? `url(${p.profiles.avatar_url}) center/cover` : '#e2e8f0',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
-                  }}>
-                    {/* DB 는 계급/군종을 number·text 로 저장하므로 UI 유니온 타입으로 단언한다 */}
-                    {!p.profiles?.avatar_url && <RankIcon level={(p.profiles?.rank_level || 1) as RankLevel} branch={(p.profiles?.branch || 'army') as Branch} size={24} />}
-                  </div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>{authorName}</div>
-                      {p.profiles?.branch && (
-                        <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 500 }}>
-                          ({BRANCHES.find(b => b.value === p.profiles?.branch)?.label} · {RANKS.find(r => r.value === p.profiles?.rank_level)?.label})
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ fontSize: '13px', color: '#526075' }}>{formatTimeAgo(p.created_at)}</div>
-                  </div>
-                  {p.category && (
-                    <span style={{
-                      marginLeft: 'auto', fontSize: '12px', fontWeight: 700, padding: '3px 4px', borderRadius: '8px',
-                      background: `${categoryColors[p.category] || '#6b7280'}15`,
-                      color: categoryColors[p.category] || '#6b7280',
-                    }}>{p.category}</span>
-                  )}
-                  {/* 아래 노출 조건은 UI 제어일 뿐이다. 실제 수정·삭제 권한은 posts 테이블 RLS 가 최종 판정한다. */}
-                  <div style={{ display: 'flex', gap: '4px', marginLeft: '4px' }}>
-                    {(user?.id === p.user_id || isAdminUser) && (
+              <article key={p.id}>
+                <PostByline
+                  name={author?.nickname || '익명'} avatar={author?.avatar_url}
+                  branch={author?.branch} rank={author?.rank_level}
+                  showRank
+                  time={formatTimeAgo(p.created_at)}
+                  label={p.category} color={p.category ? categoryColors[p.category] : undefined}
+                >
+                  {(user?.id === p.user_id || isAdminUser) && (
+                    <div className="post-tools">
                       <button onClick={() => {
                         setEditingPostId(p.id)
                         setEditTitle(p.title)
                         setEditBody(p.body)
                         setEditCategory(p.category || 'PX핫템')
-                      }} style={{
-                        border: '1px solid #e2e8f0', background: '#fff', fontSize: '13px',
-                        color: '#64748b', cursor: 'pointer', padding: '3px 4px', borderRadius: '4px'
                       }}>수정</button>
-                    )}
-                    {(user?.id === p.user_id || isAdminUser) && (
-                      <button onClick={() => handleDeletePost(p.id)} style={{
-                        border: 'none', background: '#fee2e2', fontSize: '13px',
-                        color: '#ef4444', cursor: 'pointer', padding: '3px 4px', borderRadius: '4px'
-                      }}>삭제</button>
-                    )}
-                  </div>
-                </div>
+                      <button onClick={() => handleDeletePost(p.id)}>삭제</button>
+                    </div>
+                  )}
+                </PostByline>
 
                 {/* 본문 */}
                 {editingPostId === p.id ? (
-                  <div style={{ padding: '4px 16px 12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ paddingBlock: '4px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <select
                         value={editCategory}
@@ -383,45 +341,40 @@ export default function BenefitsPage() {
                     </div>
                   </div>
                 ) : (
-                  <div style={{ padding: '4px 16px 12px' }}>
-                    <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
-                    <p style={{ margin: 0, fontSize: '15px', color: '#475569', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{p.body}</p>
+                  <div>
+                    <h3 style={{ margin: '0 0 2px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
+                    <p style={{ margin: 0, fontSize: '15px', color: '#475569', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{p.body}</p>
                   </div>
                 )}
 
                 {/* 첨부 이미지 (가장 아래 배치) */}
                 {p.image_url && (
-                  <div style={{ width: '100%', background: '#f8fafc', display: 'flex', justifyContent: 'center' }}>
+                  <div style={{ width: '100%', marginTop: '6px', background: '#f8fafc', display: 'flex', justifyContent: 'center' }}>
                     <NextImage unoptimized width={1024} height={768} src={p.image_url} alt="첨부" style={{ width: '100%', height: 'auto', maxHeight: '400px', objectFit: 'contain' }} />
                   </div>
                 )}
 
                 {/* 액션 바: 왼쪽 그룹(좋아요, 찜, 댓글) / 오른쪽 그룹(공유) */}
-                <div style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px',
-                  borderTop: '1px solid #f1f5f9'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <button onClick={() => toggleLike(p)} style={{
-                      border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                      color: p.isLiked ? '#ef4444' : '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
-                    }}>
-                      <span>{p.isLiked ? '❤️' : '🤍'}</span> {p.likes_count}
-                    </button>
-                    <button onClick={() => toggleBookmark(p)} style={{
-                      border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                      color: p.isBookmarked ? '#8b5cf6' : '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
-                    }}>
-                      <span>{p.isBookmarked ? '🔖' : '📑'}</span>
-                    </button>
-                    <button onClick={() => toggleComments(p)} style={{
-                      border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                      color: '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
-                    }}>
-                      <span>💬</span> {p.comments_count}
-                    </button>
-                  </div>
-                  <button onClick={() => handleShare(p)} style={{
+                <div className="post-actions">
+                  <button onClick={() => toggleLike(p)} style={{
+                    border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                    color: p.isLiked ? '#ef4444' : '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
+                  }}>
+                    <span>{p.isLiked ? '❤️' : '🤍'}</span> {p.likes_count}
+                  </button>
+                  <button onClick={() => toggleBookmark(p)} style={{
+                    border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                    color: p.isBookmarked ? '#8b5cf6' : '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
+                  }}>
+                    <span>{p.isBookmarked ? '🔖' : '📑'}</span>
+                  </button>
+                  <button onClick={() => toggleComments(p)} style={{
+                    border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                    color: '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
+                  }}>
+                    <span>💬</span> {p.comments_count}
+                  </button>
+                  <button className="post-share" onClick={() => handleShare(p)} style={{
                     border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
                     color: '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
                   }}>
@@ -431,9 +384,9 @@ export default function BenefitsPage() {
 
                 {/* 댓글 영역 */}
                 {p.showComments && (
-                  <div style={{ background: '#f8fafc', padding: '6px 8px', borderTop: '1px solid #f1f5f9' }}>
+                  <div className="post-comments">
                     {p.commentsList?.map(c => (
-                      <div key={c.id} style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+                      <div key={c.id} className="post-comment">
                         <div style={{
                           width: '28px', height: '28px', borderRadius: '50%', flexShrink: 0,
                           background: c.profiles?.avatar_url ? `url(${c.profiles.avatar_url}) center/cover` : '#e2e8f0',
@@ -452,7 +405,7 @@ export default function BenefitsPage() {
                         </div>
                       </div>
                     ))}
-                    <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                       <input
                         type="text" placeholder="댓글을 남겨보세요..."
                         value={commentInput[p.id] || ''}

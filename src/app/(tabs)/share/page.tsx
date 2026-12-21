@@ -1,4 +1,5 @@
 "use client"
+import PostByline from '@/components/PostByline'
 import { useModal } from '@/lib/useModal'
 import { SITE_URL } from '@/constants/site'
 import { usePostList, setReaction } from '@/lib/usePostList'
@@ -211,95 +212,55 @@ export default function SharePage() {
   }
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto' }}>
-      <h2 style={{ margin: '0 0 16px', fontSize: '18px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <span style={{ fontSize: '18px' }}>📸</span> 생활공유
-      </h2>
+    <div className="mili-feed">
+      <div className="mili-heading">
+        <h2>📸 생활공유</h2>
+        <button onClick={() => setShowModal(true)}>✏️ 글쓰기</button>
+      </div>
 
       {postId && <a className="mili-action" href="/share">전체 목록 보기</a>}
       {failed && <button className="mili-action" disabled={loading} onClick={() => read(feed.length)}>조회 실패 · 다시 시도</button>}
       {failed && !feed.length ? null : !loading && postId && !feed.length ? <p>글을 찾을 수 없거나 읽을 권한이 없습니다.</p> : loading && !feed.length ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#526075' }}>불러오는 중...</div>
+        <div className="mili-empty">불러오는 중...</div>
       ) : feed.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '30px 10px', background: '#fff', borderRadius: '16px', color: '#526075', fontSize: '16px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+        <div className="mili-empty">
           <div style={{ fontSize: '40px', marginBottom: '12px' }}>📷</div>
           <div style={{ fontWeight: 700, color: '#64748b', marginBottom: '4px' }}>아직 첫 소식이 없네요!</div>
-          <div style={{ fontSize: '14px' }}>오른쪽 아래 ➕ 버튼을 눌러 사진을 올려보세요.</div>
+          <div style={{ fontSize: '14px' }}>글쓰기를 눌러 사진을 올려보세요.</div>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="mili-divider">
           {feed.map(f => {
             const vis = VISIBILITY_MAP[f.visibility] || VISIBILITY_MAP.connections
             const isOwner = user?.id === f.ownerId
 
             return (
-              <div key={f.id} style={{
-                background: '#fff', borderRadius: '16px', overflow: 'hidden',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
-              }}>
-                {/* Header */}
-                <div style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  padding: '14px 16px 10px',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{
-                      width: '36px', height: '36px', borderRadius: '50%',
-                      background: '#f8fafc', border: '1px solid #f1f5f9',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      overflow: 'hidden',
-                    }}>
-                      {f.ownerAvatar ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={f.ownerAvatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      ) : (
-                        <RankIcon level={f.ownerRank as RankLevel} branch={f.ownerBranch as Branch} size={22} />
+              <article key={f.id}>
+                <PostByline
+                  name={f.ownerNickname || f.ownerName} avatar={f.ownerAvatar}
+                  branch={f.ownerBranch} rank={f.ownerRank} time={formatTimeAgo(f.createdAt)}
+                  label={vis.icon + ' ' + vis.label}
+                >
+                  {(isOwner || isAdminUser) && (
+                    <div className="post-tools">
+                      {isOwner && (
+                        <button onClick={() => {
+                          setEditingPostId(f.id)
+                          setEditingCaption(f.caption)
+                        }}>수정</button>
                       )}
+                      <button onClick={async () => {
+                        if (!confirm('정말 이 게시물을 삭제하시겠습니까?')) return
+                        const success = await deleteFeedPost(f.id)
+                        if (success) setFeed(prev => prev.filter(p => p.id !== f.id))
+                      }}>삭제</button>
                     </div>
-                    <div>
-                      <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
-                        {f.ownerNickname || f.ownerName}
-                      </div>
-                      <div style={{ fontSize: '13px', color: '#526075' }}>
-                        {formatTimeAgo(f.createdAt)}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{
-                      fontSize: '12px', fontWeight: 600, padding: '3px 4px',
-                      borderRadius: '8px', background: '#f8fafc', color: '#64748b',
-                      border: '1px solid #f1f5f9'
-                    }}>
-                      {vis.icon} {vis.label}
-                    </span>
-                    {(isOwner || isAdminUser) && (
-                      <div style={{ display: 'flex', gap: '4px' }}>
-                        {isOwner && (
-                          <button onClick={() => {
-                            setEditingPostId(f.id)
-                            setEditingCaption(f.caption)
-                          }} style={{
-                            border: '1px solid #e2e8f0', background: '#fff', fontSize: '13px',
-                            color: '#64748b', cursor: 'pointer', padding: '3px 4px', borderRadius: '8px'
-                          }}>수정</button>
-                        )}
-                        <button onClick={async () => {
-                          if (!confirm('정말 이 게시물을 삭제하시겠습니까?')) return
-                          const success = await deleteFeedPost(f.id)
-                          if (success) setFeed(prev => prev.filter(p => p.id !== f.id))
-                        }} style={{
-                          border: 'none', background: '#fee2e2', fontSize: '13px',
-                          color: '#ef4444', cursor: 'pointer', padding: '3px 4px', borderRadius: '8px'
-                        }}>삭제</button>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  )}
+                </PostByline>
 
                 {/* Content Text (if present) */}
                 {editingPostId === f.id ? (
-                  <div style={{ padding: '4px 16px 12px' }}>
+                  <div>
                     <textarea 
                       value={editingCaption} 
                       onChange={(e) => setEditingCaption(e.target.value)}
@@ -319,17 +280,15 @@ export default function SharePage() {
                     </div>
                   </div>
                 ) : f.caption && (
-                  <div style={{ padding: '4px 16px 12px' }}>
-                    <p style={{ margin: 0, fontSize: '16px', color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
-                      {f.caption}
-                    </p>
-                  </div>
+                  <p style={{ margin: 0, fontSize: '16px', color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                    {f.caption}
+                  </p>
                 )}
 
                 {/* Images (Horizontal Scroll) */}
                 {f.images && f.images.length > 0 && (
                   <div style={{
-                    display: 'flex', overflowX: 'auto', gap: '2px', paddingBottom: '2px',
+                    display: 'flex', overflowX: 'auto', gap: '2px', marginTop: '5px',
                     scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch',
                   }}>
                     {f.images.map((img, idx) => (
@@ -348,13 +307,13 @@ export default function SharePage() {
                 )}
 
                 {f.images && f.images.length > 1 && (
-                  <div style={{ textAlign: 'center', fontSize: '12px', color: '#cbd5e1', marginTop: '4px' }}>
+                  <div style={{ textAlign: 'center', fontSize: '12px', color: '#526075', marginTop: '2px' }}>
                     ← 옆으로 밀어서 사진 더 보기 →
                   </div>
                 )}
 
                 {/* Footer Actions */}
-                <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+                <div className="post-actions">
                   <button onClick={() => handleLike(f.id)} style={{
                     display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
                     fontSize: '15px', color: (user && f.liked) ? '#ef4444' : '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
@@ -367,9 +326,9 @@ export default function SharePage() {
                   }}>
                     💬 댓글 {f.comments > 0 && f.comments}
                   </button>
-                  {f.visibility === 'public' && <button onClick={() => handleShare(f)} style={{
+                  {f.visibility === 'public' && <button className="post-share" onClick={() => handleShare(f)} style={{
                     display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
-                    fontSize: '15px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0, marginLeft: 'auto'
+                    fontSize: '15px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
                   }}>
                     📤 공유
                   </button>}
@@ -377,9 +336,9 @@ export default function SharePage() {
 
                 {/* Comments Section */}
                 {f.showComments && (
-                  <div style={{ background: '#f8fafc', padding: '6px 8px', borderTop: '1px solid #f1f5f9' }}>
+                  <div className="post-comments">
                     {f.commentsList?.map(c => (
-                      <div key={c.id} style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+                      <div key={c.id} className="post-comment">
                         <div style={{
                           width: '24px', height: '24px', borderRadius: '50%', flexShrink: 0,
                           background: c.userAvatar ? `url(${c.userAvatar}) center/cover` : '#e2e8f0',
@@ -399,7 +358,7 @@ export default function SharePage() {
                       </div>
                     ))}
                     
-                    <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                       <input 
                         type="text" placeholder="생활공유 글에 댓글을 남겨보세요..." 
                         value={commentInputs[f.id] || ''}
@@ -417,26 +376,13 @@ export default function SharePage() {
                     </div>
                   </div>
                 )}
-              </div>
+              </article>
             )
           })}
         </div>
       )}
 
       {more && !failed && <button className="mili-action" disabled={loading} onClick={() => read(feed.length)}>더 보기</button>}
-      {/* Floating Action Button */}
-      {!showModal && (
-        <button onClick={() => setShowModal(true)} style={{
-          position: 'fixed', bottom: '80px', right: '20px', zIndex: 40,
-          width: '56px', height: '56px', borderRadius: '50%', border: 'none',
-          background: 'linear-gradient(135deg, #10b981, #059669)',
-          color: '#fff', fontSize: '24px', cursor: 'pointer',
-          boxShadow: '0 4px 16px rgba(16,185,129,0.4)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'transform 0.2s',
-        }}>➕</button>
-      )}
-
       {/* --- Write Post Modal --- */}
       {showModal && (
         <div role="dialog" aria-modal="true" aria-label="글쓰기" style={{
