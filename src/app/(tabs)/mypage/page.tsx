@@ -399,6 +399,7 @@ export default function MyPage() {
     }
   }
 
+  const listedPosts = activeTab === 'myPosts' ? myPosts : bookmarkedPosts
   const MENU_ITEMS = [
     { icon: '💰', label: '포인트 내역', desc: '적립/사용 내역 확인', href: '/points' },
     { icon: '📜', label: '이용약관', desc: '서비스 이용약관 확인', action: () => setLegalModal({ show: true, title: '이용약관', content: TERMS_OF_SERVICE }) },
@@ -422,14 +423,8 @@ export default function MyPage() {
   }
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* 프로필 카드 */}
-      <div style={{
-        background: `linear-gradient(135deg, ${accentColor}, ${accentColor}cc)`,
-        borderRadius: '20px', padding: '12px', color: '#fff',
-        boxShadow: `0 8px 24px ${accentColor}40`,
-        position: 'relative',
-      }}>
+    <div>
+      <div className="mili-summary" style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}e6)`, position: 'relative' }}>
         {/* 정보 수정 버튼 */}
         <button
           id="edit" onClick={openEditor}
@@ -444,7 +439,7 @@ export default function MyPage() {
           ⚙️
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             onClick={() => avatarInputRef.current?.click()}
             style={{
@@ -468,7 +463,7 @@ export default function MyPage() {
             }}>📷</div>
           </div>
           <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
-          <div style={{ flex: 1, minWidth: 0, paddingRight: '32px' }}>
+          <div style={{ flex: 1, minWidth: 0, paddingRight: '44px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px' }}>
               <div style={{ fontSize: '20px', fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere' }}>
                 {displayName || '이름을 입력하세요'}
@@ -491,20 +486,14 @@ export default function MyPage() {
         </div>
 
         {isSoldier ? (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-            <div style={{
-              padding: '5px 6px', borderRadius: '12px',
-              background: 'rgba(255,255,255,0.15)',
-            }}>
+          <div className="mili-columns mili-stats">
+            <div>
               <div style={{ fontSize: '12px', opacity: 0.7 }}>입대일</div>
               <div style={{ fontSize: '16px', fontWeight: 700, marginTop: '2px' }}>
                 {enlistDate || '미입력'}
               </div>
             </div>
-            <div style={{
-              padding: '5px 6px', borderRadius: '12px',
-              background: 'rgba(255,255,255,0.15)',
-            }}>
+            <div>
               <div style={{ fontSize: '12px', opacity: 0.7 }}>복무기간</div>
               <div style={{ fontSize: '16px', fontWeight: 700, marginTop: '2px' }}>
                 {SERVICE_MONTHS[branch]}개월
@@ -512,11 +501,7 @@ export default function MyPage() {
             </div>
           </div>
         ) : connectedSoldier ? (
-          <div style={{
-            padding: '6px', borderRadius: '12px',
-            background: 'rgba(255,255,255,0.15)',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between'
-          }}>
+          <div className="mili-row mili-stats">
             <div>
               <div style={{ fontSize: '12px', opacity: 0.7 }}>연동된 용사</div>
               <div style={{ fontSize: '16px', fontWeight: 700 }}>
@@ -538,10 +523,7 @@ export default function MyPage() {
             </div>
           </div>
         ) : (
-          <div style={{
-            padding: '5px', borderRadius: '12px',
-            background: 'rgba(255,255,255,0.1)', fontSize: '14px', textAlign: 'center'
-          }}>
+          <div className="mili-stats" style={{fontSize: '14px'}}>
             연동된 용사가 없습니다. 용사 닉네임으로 연동을 신청하세요.
           </div>
         )}
@@ -641,13 +623,10 @@ export default function MyPage() {
         </div>
       )}
 
-      {/* ── 계급/복무기간 카드 ── */}
+      {/* ── 계급/복무기간 ── */}
       {isSoldier && (
-        <div style={{
-          background: '#fff', borderRadius: '20px', padding: '10px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+        <div className="mili-panel">
+          <div className="mili-heading">
             <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>내 진급 상황</h3>
             <button onClick={() => setShowRankEdit(!showRankEdit)} style={{
               border: 'none', background: showRankEdit ? '#f1f5f9' : 'transparent',
@@ -658,13 +637,7 @@ export default function MyPage() {
             </button>
           </div>
 
-          {/* 현재 계급 표시 */}
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px',
-            padding: '6px', borderRadius: '12px',
-            background: `linear-gradient(135deg, ${accentColor}10, ${accentColor}05)`,
-            border: `1px solid ${accentColor}15`,
-          }}>
+          <div className="mili-entry">
             <RankIcon level={activeRank as RankLevel} branch={branch} size={36} />
             <div>
               <div style={{ fontSize: '18px', fontWeight: 800, color: accentColor }}>
@@ -681,17 +654,13 @@ export default function MyPage() {
 
           {/* 진급 일정 */}
           {promotionDates && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px', marginBottom: '12px' }}>
+            <div className="mili-columns mili-divider" style={{paddingTop: '6px'}}>
               {RANKS.map(r => {
                 const dateKey = r.value === 1 ? 'private2' : r.value === 2 ? 'private1' : r.value === 3 ? 'corporal' : 'sergeant'
                 const d = promotionDates[dateKey]
                 const isCurrent = activeRank === r.value
                 return (
-                  <div key={r.value} style={{
-                    textAlign: 'center', padding: '4px 2px', borderRadius: '10px',
-                    background: isCurrent ? `${accentColor}10` : '#f8fafc',
-                    border: isCurrent ? `1.5px solid ${accentColor}30` : '1.5px solid transparent',
-                  }}>
+                  <div key={r.value} style={{textAlign: 'center', fontWeight: isCurrent ? 700 : 400}}>
                     <div style={{ fontSize: '12px', fontWeight: 600, color: isCurrent ? accentColor : '#6b7280' }}>{r.label}</div>
                     <div style={{ fontSize: '11px', color: '#526075', marginTop: '2px' }}>{d.toISOString().slice(0,10).replaceAll('-', '.')}</div>
                   </div>
@@ -702,10 +671,7 @@ export default function MyPage() {
 
           {/* 계급 수정 패널 */}
           {showRankEdit && (
-            <div style={{
-              padding: '6px', borderRadius: '12px', background: '#f8fafc',
-              border: '1px dashed #d1d5db',
-            }}>
+            <div className="mili-divider" style={{ marginTop: '8px', paddingTop: '6px' }}>
               <div style={{ fontSize: '13px', color: '#526075', marginBottom: '8px' }}>
                 조기진급/진급누락 시 수동으로 변경하세요
               </div>
@@ -743,22 +709,18 @@ export default function MyPage() {
         </div>
       )}
 
-      {/* 탭 네비게이션 */}
-      <div style={{ display: 'flex', gap: '8px', padding: '0 4px', marginBottom: '4px' }}>
-        <button onClick={() => setActiveTab('info')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', fontSize: '16px', fontWeight: 700, background: activeTab === 'info' ? '#0f172a' : '#f8fafc', color: activeTab === 'info' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>내 정보</button>
-        <button onClick={() => setActiveTab('myPosts')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', fontSize: '16px', fontWeight: 700, background: activeTab === 'myPosts' ? '#0f172a' : '#f8fafc', color: activeTab === 'myPosts' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>내 작성글</button>
-        <button onClick={() => setActiveTab('bookmarks')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', fontSize: '16px', fontWeight: 700, background: activeTab === 'bookmarks' ? '#0f172a' : '#f8fafc', color: activeTab === 'bookmarks' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>찜한 글</button>
+      <div className="mili-tabs mili-divider">
+        <button onClick={() => setActiveTab('info')} aria-pressed={activeTab === 'info'}>내 정보</button>
+        <button onClick={() => setActiveTab('myPosts')} aria-pressed={activeTab === 'myPosts'}>내 작성글</button>
+        <button onClick={() => setActiveTab('bookmarks')} aria-pressed={activeTab === 'bookmarks'}>찜한 글</button>
       </div>
 
       {activeTab === 'info' && (
         <>
-          {/* ── 연동 관리 카드 (현역병) ── */}
+          {/* ── 연동 관리 (현역병) ── */}
           {isSoldier && (
-            <div style={{
-              background: '#fff', borderRadius: '16px', padding: '10px',
-              boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
-            }}>
-              <h3 style={{ margin: '0 0 16px', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div className="mili-panel">
+              <h3 style={{ margin: '0 0 4px', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 📬 연동 관리
                 {receivedRequests.length > 0 && (
                   <span style={{ background: '#ef4444', color: '#fff', fontSize: '13px', fontWeight: 800, padding: '2px 4px', borderRadius: '10px' }}>
@@ -769,13 +731,10 @@ export default function MyPage() {
 
               {/* 받은 신청 */}
               {receivedRequests.length > 0 ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
+                <div className="mili-rows">
                   <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b' }}>📥 받은 연동 신청</div>
                   {receivedRequests.map(req => (
-                    <div key={req.id} style={{
-                      padding: '7px', borderRadius: '14px', background: '#fef2f2',
-                      border: '1px solid #fee2e2',
-                    }}>
+                    <div key={req.id} style={{paddingBlock:'6px'}}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                         <div style={{
                           width: '36px', height: '36px', borderRadius: '50%',
@@ -818,7 +777,7 @@ export default function MyPage() {
                   ))}
                 </div>
               ) : (
-                <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: '6px', background: '#f8fafc', borderRadius: '12px', marginBottom: '16px' }}>
+                <div style={{ fontSize: '15px', color: '#526075' }}>
                   받은 연동 신청이 없습니다
                 </div>
               )}
@@ -827,12 +786,9 @@ export default function MyPage() {
               {connectedUsers.length > 0 && (
                 <div>
                   <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '8px' }}>🔗 연동된 지인</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div className="mili-rows">
                     {connectedUsers.map(u => (
-                      <div key={u.id} style={{
-                        display: 'flex', alignItems: 'center', gap: '10px',
-                        padding: '5px 6px', borderRadius: '12px', background: '#f8fafc',
-                      }}>
+                      <div key={u.id} className="mili-entry">
                         <div style={{
                           width: '32px', height: '32px', borderRadius: '50%',
                           background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -859,22 +815,15 @@ export default function MyPage() {
             </div>
           )}
 
-          {/* ── 연동 신청 카드 (비현역) ── */}
+          {/* ── 연동 신청 (비현역) ── */}
           {!isSoldier && (
-            <div style={{
-              background: '#fff', borderRadius: '16px', padding: '10px',
-              boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
-            }}>
-              <h3 style={{ margin: '0 0 16px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
+            <div className="mili-panel">
+              <h3 style={{ margin: '0 0 4px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
                 <span id="connect">🔍 용사 연동하기</span>
               </h3>
 
               {connectedSoldier ? (
-                <div style={{
-                  padding: '7px', borderRadius: '14px',
-                  background: `linear-gradient(135deg, ${accentColor}10, ${accentColor}05)`,
-                  border: `1px solid ${accentColor}20`, marginBottom: '12px',
-                }}>
+                <div className="mili-divider">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <RankIcon level={connectedRank} branch={connectedSoldier.branch as Branch} size={28} />
@@ -922,18 +871,14 @@ export default function MyPage() {
 
                   {/* 검색 결과 */}
                   {searchDone && searchResults.length === 0 && (
-                    <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: '8px', background: '#f8fafc', borderRadius: '12px', marginBottom: '12px' }}>
+                    <div className="mili-empty">
                       검색 결과가 없습니다. 닉네임을 다시 확인해주세요.
                     </div>
                   )}
                   {searchResults.length > 0 && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
+                    <div className="mili-rows">
                       {searchResults.map(soldier => (
-                        <div key={soldier.id} style={{
-                          display: 'flex', alignItems: 'center', gap: '10px',
-                          padding: '6px', borderRadius: '14px', background: '#f8fafc',
-                          border: '1px solid #e2e8f0',
-                        }}>
+                        <div key={soldier.id} className="mili-entry">
                           <div style={{
                             width: '36px', height: '36px', borderRadius: '50%',
                             background: `${accentColor}10`, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -971,7 +916,7 @@ export default function MyPage() {
                   {sentRequests.length > 0 && (
                     <div>
                       <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '8px' }}>📤 보낸 신청</div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <div className="mili-rows">
                         {sentRequests.map(req => {
                           const statusMap: Record<string, { label: string, color: string, bg: string }> = {
                             pending: { label: '대기중', color: '#f59e0b', bg: '#fef3c7' },
@@ -980,10 +925,7 @@ export default function MyPage() {
                           }
                           const st = statusMap[req.status] || statusMap.pending
                           return (
-                            <div key={req.id} style={{
-                              display: 'flex', alignItems: 'center', gap: '10px',
-                              padding: '5px 6px', borderRadius: '12px', background: '#f8fafc',
-                            }}>
+                            <div key={req.id} className="mili-entry">
                               <RankIcon level={(req.soldier?.rank_level || 1) as RankLevel} branch={(req.soldier?.branch || 'army') as Branch} size={22} />
                               <div style={{ flex: 1 }}>
                                 <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
@@ -1006,42 +948,25 @@ export default function MyPage() {
           )}
 
 
-          <div style={{
-            background: '#fff', borderRadius: '16px', padding: '10px',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
-          }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
+          <div className="mili-panel">
+            <h3 style={{ margin: '0 0 4px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
               💰 밀포인트 & 초대
             </h3>
 
-            {/* 포인트 잔액 */}
-            <div style={{
-              padding: '8px', borderRadius: '14px', marginBottom: '14px',
-              background: `linear-gradient(135deg, ${accentColor}, ${accentColor}cc)`,
-              color: '#fff',
-            }}>
-              <div style={{ fontSize: '13px', opacity: 0.8, marginBottom: '4px' }}>내 밀포인트</div>
-              <div style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+            <div className="mili-row">
+              <span>내 밀포인트</span>
+              <strong style={{fontSize: '22px', color: accentColor}}>
                 {myPoints === null ? '조회 불가' : myPoints.toLocaleString() + 'P'}
-              </div>
-              <div style={{ fontSize: '12px', opacity: 0.7, marginTop: '4px' }}>
-                초대한 지인: {inviteCount}명
-              </div>
+              </strong>
+              <span style={{ fontSize: '13px', color: '#526075' }}>초대한 지인 {inviteCount}명</span>
             </div>
 
-            {/* 내 초대코드 */}
-            <div style={{
-              padding: '7px', borderRadius: '12px', background: '#f8fafc',
-              border: '1px solid #e2e8f0', marginBottom: '10px',
-            }}>
-              <div style={{ fontSize: '13px', color: '#526075', marginBottom: '6px' }}>내 초대코드</div>
+            <div className="mili-row mili-divider">
+              <span>내 초대코드</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{
-                  flex: 1, fontSize: '22px', fontWeight: 800, color: accentColor,
-                  letterSpacing: '0.1em',
-                }}>
+                <strong style={{ fontSize: '18px', color: accentColor, letterSpacing: '0.08em' }}>
                   {myInviteCode || '로딩...'}
-                </span>
+                </strong>
                 <button onClick={handleCopyInviteCode} style={{
                   padding: '4px 6px', borderRadius: '8px', border: 'none',
                   background: codeCopied ? '#10b981' : '#0f172a', color: '#fff',
@@ -1054,58 +979,44 @@ export default function MyPage() {
             </div>
 
             {/* 초대 링크 공유 */}
-            <button onClick={handleShareInvite} style={{
-              width: '100%', padding: '6px', borderRadius: '12px', border: 'none',
-              background: 'linear-gradient(135deg, #10b981, #059669)',
-              color: '#fff', fontSize: '15px', fontWeight: 700, cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(16,185,129,0.25)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-            }}>
-              <span>📨</span> 초대 링크 보내기 (가입시 양쪽 2,000P + 1,000P!)
+            <button onClick={handleShareInvite} className="mili-action" style={{fontSize: '15px', gap: '0 6px'}}>
+              <span>📨 초대 링크 보내기</span>
+              <span style={{fontSize: '13px', color: '#526075'}}>가입자 2,000P · 초대자 1,000P</span>
             </button>
           </div>
 
-          {/* 메뉴 리스트 */}
-          <div style={{
-            background: '#fff', borderRadius: '16px', overflow: 'hidden',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
-          }}>
-            {/* 마케팅 수신 동의 토글 */}
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: '12px',
-              padding: '14px 16px', borderBottom: '1px solid #f1f5f9'
-            }}>
+          <div className="mili-panel mili-rows" style={{paddingBlock: 0}}>
+            <div className="mili-entry">
               <span style={{ fontSize: '20px' }}>🔔</span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a' }}>혜택 및 광고 알림</div>
                 <div style={{ fontSize: '13px', color: '#526075' }}>이벤트성 마케팅 정보 수신</div>
               </div>
-              <div
+              <button
+                role="switch" aria-label="혜택 및 광고 알림" aria-checked={!!profile?.marketing_agreed}
                 onClick={() => handleMarketingToggle(!profile?.marketing_agreed)}
-                style={{
+                style={{ display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+              >
+                <span style={{
                   width: '40px', height: '22px', borderRadius: '11px',
                   background: profile?.marketing_agreed ? accentColor : '#e2e8f0',
-                  position: 'relative', cursor: 'pointer', transition: 'all 0.2s'
-                }}
-              >
-                <div style={{
-                  width: '18px', height: '18px', borderRadius: '50%', background: '#fff',
-                  position: 'absolute', top: '2px',
-                  left: profile?.marketing_agreed ? '20px' : '2px',
-                  transition: 'all 0.2s'
-                }} />
-              </div>
+                  position: 'relative',
+                }}>
+                  <span style={{
+                    width: '18px', height: '18px', borderRadius: '50%', background: '#fff',
+                    position: 'absolute', top: '2px',
+                    left: profile?.marketing_agreed ? '20px' : '2px',
+                    transition: 'left 0.2s'
+                  }} />
+                </span>
+              </button>
             </div>
 
-            {MENU_ITEMS.map((item, idx) => (
+            {MENU_ITEMS.map(item => (
               <div key={item.label} onClick={() => {
                 if ('href' in item && item.href) router.push(item.href)
                 if ('action' in item && item.action) item.action()
-              }} style={{
-                display: 'flex', alignItems: 'center', gap: '12px',
-                padding: '14px 16px', cursor: 'pointer',
-                borderBottom: idx < MENU_ITEMS.length - 1 ? '1px solid #f1f5f9' : 'none',
-              }}>
+              }} className="mili-entry" style={{cursor: 'pointer'}}>
                 <span style={{ fontSize: '20px' }}>{item.icon}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a' }}>{item.label}</div>
@@ -1154,103 +1065,37 @@ export default function MyPage() {
         </>
       )}
 
-      {activeTab === 'myPosts' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>📝 내가 쓴 글</h3>
-          {myPosts.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '15px', color: '#526075', fontSize: '15px', background: '#fff', borderRadius: '16px' }}>작성한 글이 없습니다</div>
-          ) : (
-            myPosts.map(p => {
-              const boardName = p.board_type === 'benefits' ? '슬병혜택' : '커뮤니티'
-              return (
-                <div key={p.id} onClick={() => router.push(p.board_type === 'benefits' ? '/benefits' : '/board')} style={{
-                  padding: '8px', borderRadius: '16px', background: '#fff',
-                  border: '1px solid #f1f5f9', cursor: 'pointer',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 800, color: accentColor, background: `${accentColor}15`, padding: '3px 4px', borderRadius: '6px' }}>{boardName}</span>
-                    <span style={{ fontSize: '13px', color: '#64748b', fontWeight: 600 }}>{p.category}</span>
-                    <span style={{ fontSize: '12px', color: '#526075', marginLeft: 'auto' }}>{formatDate(new Date(p.created_at))}</span>
-                  </div>
-                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.title}</div>
-                  {p.body && (
-                    <div style={{ fontSize: '14px', color: '#64748b', marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {p.body}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', gap: '12px', fontSize: '13px', color: '#64748b' }}>
-                    <span>❤️ {p.likes_count}</span>
-                    <span>💬 {p.comments_count}</span>
-                  </div>
-                </div>
-              )
-            })
-          )}
+      {activeTab !== 'info' && (
+        <div className="mili-panel mili-rows">
+          <h3 style={{ fontSize: '17px', fontWeight: 700 }}>
+            {activeTab === 'myPosts' ? '📝 내가 쓴 글' : '❤️ 찜한 글'}
+          </h3>
+          {!listedPosts.length ? (
+            <div className="mili-empty">
+              {activeTab === 'myPosts' ? '작성한 글이 없습니다' : '찜한 게시글이 없습니다.'}
+            </div>
+          ) : listedPosts.map(p => (
+            <button key={p.id} className="profile-post" onClick={() => router.push(p.board_type === 'benefits' ? '/benefits' : '/board')}>
+              <span className="profile-post-meta">
+                <b style={{ color: accentColor }}>{p.board_type === 'benefits' ? '슬병혜택' : '커뮤니티'}</b>
+                <span>{p.category}</span>
+                <span>❤️ {p.likes_count}</span>
+                <span>💬 {p.comments_count}</span>
+                <time style={{ marginLeft: 'auto' }}>{formatDate(new Date(p.created_at))}</time>
+              </span>
+              <strong>{p.title}</strong>
+              {p.body && <span className="profile-excerpt">{p.body}</span>}
+            </button>
+          ))}
         </div>
       )}
 
-      {activeTab === 'bookmarks' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <h3 style={{ margin: '0 0 8px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>❤️ 찜한 글</h3>
-          {bookmarkedPosts.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '15px', color: '#526075', fontSize: '15px', background: '#fff', borderRadius: '16px' }}>찜한 게시글이 없습니다.</div>
-          ) : (
-            bookmarkedPosts.map(p => {
-              const boardName = p.board_type === 'benefits' ? '슬병혜택' : '커뮤니티'
-              return (
-                <div key={p.id} onClick={() => router.push(p.board_type === 'benefits' ? '/benefits' : '/board')} style={{
-                  padding: '8px', borderRadius: '16px', background: '#fff',
-                  border: '1px solid #f1f5f9', cursor: 'pointer',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 800, color: accentColor, background: `${accentColor}15`, padding: '3px 4px', borderRadius: '6px' }}>{boardName}</span>
-                    <span style={{ fontSize: '13px', color: '#64748b', fontWeight: 600 }}>{p.category}</span>
-                    <span style={{ fontSize: '12px', color: '#526075', marginLeft: 'auto' }}>{formatDate(new Date(p.created_at))}</span>
-                  </div>
-                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.title}</div>
-                  {p.body && (
-                    <div style={{ fontSize: '14px', color: '#64748b', marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {p.body}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', gap: '12px', fontSize: '13px', color: '#64748b' }}>
-                    <span>❤️ {p.likes_count}</span>
-                    <span>💬 {p.comments_count}</span>
-                  </div>
-                </div>
-              )
-            })
-          )}
-        </div>
-      )}
-
-      <button
-        onClick={handleSignOut}
-        style={{
-          marginTop: '8px',
-          width: '100%',
-          padding: '8px',
-          borderRadius: '16px',
-          border: 'none',
-          background: '#fff',
-          color: '#ef4444',
-          fontSize: '17px',
-          fontWeight: 700,
-          boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px'
-        }}
-      >
+      <button onClick={handleSignOut} className="mili-action" style={{color: '#c53030', fontSize: '17px'}}>
         <span>🚪</span> {isGuest ? '체험 종료 후 로그인' : '로그아웃'}
       </button>
 
       {!isGuest && (
-        <div style={{ textAlign: 'center', marginTop: '20px', paddingBottom: '40px' }}>
+        <div className="mili-divider" style={{ textAlign: 'center' }}>
           <button
             onClick={() => {
               setWithdrawalStep(1)

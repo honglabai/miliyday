@@ -151,7 +151,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 )}
             </header>
 
-            <main style={{ flex: 1, minHeight: isMarket ? 0 : undefined, display: isMarket ? 'flex' : undefined, padding: isMarket ? 0 : '12px 10px calc(var(--nav-height) + 16px)', maxWidth: '100%', overflowX: 'hidden' }}>
+            <main className={isMarket ? 'market-content' : 'menu-content'}>
                 {children}
             </main>
 
