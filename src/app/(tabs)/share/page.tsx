@@ -212,7 +212,7 @@ export default function SharePage() {
   }
 
   return (
-    <div className="mili-feed">
+    <div className="mili-feed mili-page mili-cards">
       <div className="mili-heading">
         <h2>📸 생활공유</h2>
         <button onClick={() => setShowModal(true)}>✏️ 글쓰기</button>
@@ -229,7 +229,7 @@ export default function SharePage() {
           <div style={{ fontSize: '14px' }}>글쓰기를 눌러 사진을 올려보세요.</div>
         </div>
       ) : (
-        <div className="mili-divider">
+        <div className="mili-cards">
           {feed.map(f => {
             const vis = VISIBILITY_MAP[f.visibility] || VISIBILITY_MAP.connections
             const isOwner = user?.id === f.ownerId
@@ -260,7 +260,7 @@ export default function SharePage() {
 
                 {/* Content Text (if present) */}
                 {editingPostId === f.id ? (
-                  <div>
+                  <div className="post-body">
                     <textarea 
                       value={editingCaption} 
                       onChange={(e) => setEditingCaption(e.target.value)}
@@ -280,7 +280,7 @@ export default function SharePage() {
                     </div>
                   </div>
                 ) : f.caption && (
-                  <p style={{ margin: 0, fontSize: '16px', color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                  <p className="post-body" style={{ margin: 0, fontSize: '16px', color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
                     {f.caption}
                   </p>
                 )}
@@ -288,7 +288,7 @@ export default function SharePage() {
                 {/* Images (Horizontal Scroll) */}
                 {f.images && f.images.length > 0 && (
                   <div style={{
-                    display: 'flex', overflowX: 'auto', gap: '2px', marginTop: '5px',
+                    display: 'flex', overflowX: 'auto', gap: '2px', paddingBottom: '2px',
                     scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch',
                   }}>
                     {f.images.map((img, idx) => (

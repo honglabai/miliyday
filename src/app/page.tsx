@@ -16,7 +16,7 @@ function Notices() {
       .then(({data, error}) => { if (active) setRows(error ? null : data) })
     return () => { active = false }
   }, [attempt])
-  return <section className="mili-panel mili-rows" aria-label="공지사항">
+  return <section className="mili-panel" aria-label="공지사항">
     <h2>공지사항</h2>
     {rows === undefined ? '불러오는 중…' : rows === null
       ? <button onClick={() => { setRows(undefined); retry(n => n+1) }}>공지를 불러오지 못했습니다. 다시 시도</button>
@@ -29,5 +29,5 @@ function Notices() {
 }
 
 export default function Home() {
-  return <div className="mili-home"><ServiceSummary /><Notices /></div>
+  return <div className="mili-stack"><ServiceSummary /><Notices /></div>
 }

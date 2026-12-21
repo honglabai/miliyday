@@ -263,7 +263,7 @@ export default function BenefitsPage() {
   }
 
   return (
-    <div className="mili-feed">
+    <div className="mili-feed mili-page mili-cards benefits-feed">
       <div className="mili-heading">
         <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>🎁 슬병혜택</h2>
         <button onClick={() => {
@@ -289,7 +289,7 @@ export default function BenefitsPage() {
           아직 작성된 혜택 정보가 없습니다
         </div>
       ) : (
-        <div>
+        <div className="mili-cards">
           {filtered.map(p => {
             const author = p.profiles
             return (
@@ -316,7 +316,7 @@ export default function BenefitsPage() {
 
                 {/* 본문 */}
                 {editingPostId === p.id ? (
-                  <div style={{ paddingBlock: '4px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div className="post-body" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <select
                         value={editCategory}
@@ -341,15 +341,15 @@ export default function BenefitsPage() {
                     </div>
                   </div>
                 ) : (
-                  <div>
-                    <h3 style={{ margin: '0 0 2px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
-                    <p style={{ margin: 0, fontSize: '15px', color: '#475569', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{p.body}</p>
+                  <div className="post-body">
+                    <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
+                    <p style={{ margin: 0, fontSize: '15px', color: '#475569', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{p.body}</p>
                   </div>
                 )}
 
                 {/* 첨부 이미지 (가장 아래 배치) */}
                 {p.image_url && (
-                  <div style={{ width: '100%', marginTop: '6px', background: '#f8fafc', display: 'flex', justifyContent: 'center' }}>
+                  <div style={{ width: '100%', background: '#f8fafc', display: 'flex', justifyContent: 'center' }}>
                     <NextImage unoptimized width={1024} height={768} src={p.image_url} alt="첨부" style={{ width: '100%', height: 'auto', maxHeight: '400px', objectFit: 'contain' }} />
                   </div>
                 )}
