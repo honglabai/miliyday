@@ -23,12 +23,12 @@ export default function PostByline({name, avatar, branch, rank, showRank, time, 
       {avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={avatar} alt="" />
-      ) : <RankIcon level={level?.value ?? 1} branch={unit?.value ?? 'army'} size={20} />}
+      ) : <RankIcon level={level?.value ?? 1} branch={unit?.value ?? 'army'} size={24} />}
     </span>
     <div className="post-author">
       <strong>{name}</strong>
       {detail && <span>{detail}</span>}
-      <span>{time}</span>
+      <span className="post-time">{time}</span>
     </div>
     {label && <span className="post-label" style={{color}}>{label}</span>}
     {children}
