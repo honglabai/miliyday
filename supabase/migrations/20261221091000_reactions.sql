@@ -9,7 +9,14 @@ create policy own_reactions on public.feed_likes for select to authenticated
   using (user_id=auth.uid() and exists (select 1 from public.feed_posts where id=feed_post_id));
 grant select on public.feed_likes to authenticated;
 revoke insert,update,delete on public.feed_likes, public.post_likes from public, anon, authenticated;
-create unique index if not exists post_likes_once on public.post_likes(user_id,post_id);
+do $$
+begin
+  if not exists(select 1 from pg_constraint where conrelid='public.post_likes'::regclass
+    and contype in ('u','p') and pg_get_constraintdef(oid) in
+      ('PRIMARY KEY (post_id, user_id)','PRIMARY KEY (user_id, post_id)','UNIQUE (post_id, user_id)','UNIQUE (user_id, post_id)')) then
+    create unique index post_likes_once on public.post_likes(user_id,post_id);
+  end if;
+end $$;
 
 -- Serialize changes on the parent row, retaining historical counts without inventing owners.
 create function public.set_reaction(target uuid, feed boolean, desired boolean)
@@ -79,4 +86,17 @@ create trigger sync_feed_comment_total after insert or delete on public.feed_com
   for each row execute function public.sync_comment_total();
 create trigger sync_post_comment_total after insert or delete on public.comments
   for each row execute function public.sync_comment_total();
+-- Keep like counts in sync for reactions removed by a profile cascade.
+create function public.remove_profile_reactions() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+  update public.posts p set likes_count=greatest(0,likes_count-1)
+    from public.post_likes l where l.post_id=p.id and l.user_id=old.id and p.user_id is distinct from old.id;
+  update public.feed_posts p set likes=greatest(0,likes-1)
+    from public.feed_likes l where l.feed_post_id=p.id and l.user_id=old.id and p.user_id is distinct from old.id;
+  return old;
+end $$;
+revoke all on function public.remove_profile_reactions() from public,anon,authenticated;
+create trigger remove_profile_reactions before delete on public.profiles
+  for each row execute function public.remove_profile_reactions();
 commit;

@@ -132,7 +132,7 @@ export default function MyPage() {
     // 닉네임 변경 체크 (30일 제한)
     if (editNickname !== nickname) {
       const trimmedNickname = editNickname.trim();
-      if (trimmedNickname === '관리자') {
+      if (/(관리자|운영자|admin|공식|official)/i.test(trimmedNickname.replace(/\s/g, ''))) {
         alert('사용할 수 없는 닉네임입니다.');
         return;
       }
@@ -1274,7 +1274,7 @@ export default function MyPage() {
           background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
           zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '12px',
-        }} onClick={() => setShowWithdrawalModal(false)}>
+        }} onClick={() => { if (!deleting) setShowWithdrawalModal(false) }}>
           <div style={{
             background: '#fff', borderRadius: '24px', padding: '12px',
             width: '100%', maxWidth: '360px', position: 'relative'
@@ -1332,12 +1332,13 @@ export default function MyPage() {
                   </p>
                 </div>
                 <p style={{ margin: '0 0 24px', fontSize: '15px', color: '#64748b', textAlign: 'center', lineHeight: 1.5 }}>
-                  계정 삭제는 되돌릴 수 없습니다.<br />
+                  작성한 글·댓글·사진, 휴가 기록, 지인 연동과 계정이 모두 삭제됩니다.
+                  내 글에 달린 댓글도 함께 삭제됩니다. 삭제 후에는 복구할 수 없습니다.<br />
                   정말로 탈퇴하시겠습니까?
                 </p>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button
-                    onClick={() => setShowWithdrawalModal(false)}
+                    onClick={() => { if (!deleting) setShowWithdrawalModal(false) }}
                     style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: '#f1f5f9', color: '#64748b', fontSize: '16px', fontWeight: 700, cursor: 'pointer' }}
                   >
                     취소

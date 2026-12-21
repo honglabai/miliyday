@@ -301,35 +301,38 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
     const deleteAccount = async () => {
         if (!user) throw new Error('다시 로그인해 주세요.')
-        if (user) {
-            // 정적 내보내기라 클라이언트는 서비스 롤 키를 가질 수 없다.
-            // profiles 행만 지우면 auth.users 에 이메일이 남으므로 Edge Function 에 위임한다.
-            // 대상 id 는 보내지 않는다. 함수가 JWT 로 본인을 확인하고 본인만 지운다.
-            const { data: { session } } = await supabase.auth.getSession()
-            const token = session?.access_token
-            if (!token) throw new Error('세션이 만료되어 탈퇴를 진행할 수 없습니다. 다시 로그인해 주세요.')
+        // 정적 내보내기라 클라이언트는 서비스 롤 키를 가질 수 없다.
+        // profiles 행만 지우면 auth.users 에 이메일이 남으므로 Edge Function 에 위임한다.
+        // 대상 id 는 보내지 않는다. 함수가 JWT 로 본인을 확인하고 본인만 지운다.
+        const { data: { session } } = await supabase.auth.getSession()
+        const token = session?.access_token
+        if (!token || session?.user.id !== user.id) throw new Error('세션이 만료되어 탈퇴를 진행할 수 없습니다. 다시 로그인해 주세요.')
 
-            const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-            if (!baseUrl) throw new Error('탈퇴 요청 주소가 설정되지 않았습니다.')
+        const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+        if (!baseUrl) throw new Error('탈퇴 요청 주소가 설정되지 않았습니다.')
 
-            let res: Response
-            try {
-                res = await fetch(`${baseUrl}/functions/v1/delete-account`, {
-                    method: 'POST',
-                    headers: { Authorization: `Bearer ${token}` },
-                })
-            } catch (e) {
-                // 네트워크 단절. 조용히 넘기면 탈퇴된 줄 알고 떠나므로 반드시 실패로 알린다.
-                console.error('Account deletion request failed:', e)
-                throw new Error('탈퇴 요청을 보내지 못했습니다. 네트워크 상태를 확인해 주세요.')
-            }
+        let res: Response
+        try {
+            res = await fetch(`${baseUrl}/functions/v1/delete-account`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!.trim(),
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ confirm: 'delete-my-account' }),
+            })
+        } catch (e) {
+            // 네트워크 단절. 조용히 넘기면 탈퇴된 줄 알고 떠나므로 반드시 실패로 알린다.
+            console.error('Account deletion request failed:', e)
+            throw new Error('탈퇴 요청을 보내지 못했습니다. 네트워크 상태를 확인해 주세요.')
+        }
 
-            if (!res.ok || (await res.json().catch(() => null))?.ok !== true) {
-                // 404 는 Edge Function 미배포. 성공으로 처리하면 계정이 남은 채 탈퇴로 오인한다.
-                throw new Error([404,503].includes(res.status)
-                    ? '탈퇴 기능이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.'
-                    : `탈퇴 처리에 실패했습니다. (${res.status})`)
-            }
+        if (!res.ok || (await res.json().catch(() => null))?.ok !== true) {
+            // 404 는 Edge Function 미배포. 성공으로 처리하면 계정이 남은 채 탈퇴로 오인한다.
+            throw new Error([404,503].includes(res.status)
+                ? '탈퇴 기능이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.'
+                : `탈퇴 처리에 실패했습니다. (${res.status})`)
         }
         await signOut()
     }

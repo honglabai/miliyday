@@ -144,7 +144,9 @@ begin
   if not exists (select 1 from public.profiles where id = v_uid) then
     raise exception 'profile not found' using errcode = '22023';
   end if;
-  if exists (select 1 from public.invite_records where invitee_id = v_uid) then
+  -- The inviter's departure removes the relationship but not the invitee's bonus.
+  if exists (select 1 from public.invite_records where invitee_id = v_uid)
+     or exists (select 1 from public.point_transactions where user_id = v_uid and type = 'signup_bonus') then
     return jsonb_build_object('ok', false, 'reason', 'already_redeemed');
   end if;
 

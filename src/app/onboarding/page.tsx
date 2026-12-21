@@ -152,7 +152,7 @@ export default function OnboardingPage() {
         if (!name.trim()) { alert('이름을 입력해주세요'); return }
         const finalNickname = nickname.trim()
         if (!finalNickname || saving) return
-        if (finalNickname === '관리자') { alert('사용할 수 없는 닉네임입니다.'); return }
+        if (/(관리자|운영자|admin|공식|official)/i.test(finalNickname.replace(/\s/g, ''))) { alert('사용할 수 없는 닉네임입니다.'); return }
         if (!agreeTerms) { alert('이용약관에 동의해주세요'); return }
         if (!agreePrivacy) { alert('개인정보 처리방침에 동의해주세요'); return }
         setSaving(true)

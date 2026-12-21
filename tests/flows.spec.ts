@@ -194,3 +194,23 @@ test('회원 탈퇴 취소와 서버 거절 시 기존 세션을 유지한다', 
   expect(called).toBe(1)
   await expect(page).toHaveURL(/mypage/)
 })
+
+test('탈퇴 전 삭제 범위를 안내하고 본인 확인 후 기기 기록을 지운다', async ({page}) => {
+  await member(page)
+  await page.route('**/functions/v1/delete-account', route => route.fulfill({json:{ok:true}}))
+  await page.goto('/mypage')
+  await page.getByText('탈퇴하려면 여기를 눌러주세요.').click()
+  await page.evaluate(() => localStorage.setItem('mili_rank_test-user', '2'))
+  const modal = page.getByRole('dialog')
+  await modal.getByRole('button').first().click()
+  await modal.getByRole('button').last().click()
+  await expect(modal).toContainText('글·댓글·사진')
+  await expect(modal).toContainText('내 글에 달린 댓글')
+  const request = page.waitForRequest(r => r.url().endsWith('/functions/v1/delete-account') && r.method() === 'POST')
+  await modal.getByRole('button',{name:'탈퇴하기'}).click()
+  const sent = await request
+  expect(sent.postDataJSON()).toEqual({confirm:'delete-my-account'})
+  expect(sent.headers().authorization).toBe('Bearer local-fixture')
+  await expect(page).toHaveURL(/onboarding/)
+  expect(await page.evaluate(() => localStorage.getItem('mili_rank_test-user'))).toBeNull()
+})

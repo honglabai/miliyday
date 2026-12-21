@@ -1,4 +1,4 @@
--- Apply only to the restored test database before rollout review.
+-- Connection and visibility policies follow the roles migration.
 begin;
 revoke update(connected_soldier_id), insert(connected_soldier_id) on public.profiles from public, anon, authenticated;
 alter table public.connection_requests enable row level security;
@@ -8,6 +8,27 @@ create policy connection_parties on public.connection_requests as restrictive
 create policy connection_pending on public.connection_requests as restrictive for insert
   with check (requester_id = auth.uid() and soldier_id <> auth.uid() and status = 'pending'
               and responded_at is null);
+
+-- A requester/soldier pair is unique. A new request after disconnect needs a fresh approval.
+create function public.request_connection(soldier uuid, note text)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare caller uuid := auth.uid();
+begin
+  if caller is null or caller=soldier or not exists (
+    select from public.profiles where id=soldier and user_type='soldier'
+  ) then return false; end if;
+  perform 1 from public.profiles where id=caller and connected_soldier_id is null
+    and user_type in ('girlfriend','family','friend') for update;
+  if not found then return false; end if;
+  insert into public.connection_requests (requester_id,soldier_id,status,message)
+    values(caller,soldier,'pending',nullif(btrim(note),''))
+    on conflict(requester_id,soldier_id) do update
+    set status='pending',message=excluded.message,responded_at=null,created_at=now()
+    where public.connection_requests.status='rejected';
+  return found;
+end $$;
+revoke all on function public.request_connection(uuid,text) from public,anon;
+grant execute on function public.request_connection(uuid,text) to authenticated;
 
 create function public.respond_connection(request_id uuid, accept boolean)
 returns boolean language plpgsql security definer set search_path = '' as $$

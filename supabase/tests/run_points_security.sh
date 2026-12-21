@@ -132,5 +132,5 @@ if [[ "$mode" == invite-baseline || "$mode" == hardened ]]; then
 fi
 if [[ "$mode" == hardened ]]; then
   "${psql_test[@]}" -f "$root_dir/supabase/tests/sharing.sql" >/dev/null
-  echo "connections, vacation, visibility, reactions: OK"
+  echo "connections, vacation, visibility, reactions, account deletion: OK"
 fi
