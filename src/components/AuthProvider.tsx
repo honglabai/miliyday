@@ -133,7 +133,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
             const fetchConnectedSoldier = async () => {
                 const { data } = await supabase
                     .from('profiles')
-                    .select('id, display_name, branch, rank_level, enlist_date, nickname')
+                    .select('id, display_name, branch, rank_level, enlist_date, nickname, avatar_url')
                     .eq('id', profile.connected_soldier_id)
                     .single()
                 if (active) setConnectedSoldier(data as Partial<MiliProfile> | null)

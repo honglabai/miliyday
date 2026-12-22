@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from './AuthProvider'
 import MiliDDay from './MiliDDay'
 import QuickActions from './QuickActions'
+import SoldierPortrait from './SoldierPortrait'
 import { BRANCHES, SERVICE_MONTHS, type Branch, type RankLevel } from './RankIcon'
 import { calcAutoRank, getPromotionDates, RANK_LABELS } from '@/lib/rankUtils'
 import { calculateServiceTime, koreaDate } from '@/lib/serviceTime'
@@ -58,8 +59,13 @@ export default function ServiceSummary({ detail = false }: { detail?: boolean })
 
   return <>
     <section className="mili-panel mili-hero">
-      <h2>{soldier?.nickname || '용사'} · {BRANCHES.find(b => b.value === branch)?.label} {RANK_LABELS[rank]}</h2>
-      <MiliDDay key={date + branch} enlistmentDate={date} branch={branch} />
+      <MiliDDay
+        key={date + branch}
+        enlistmentDate={date}
+        branch={branch}
+        portrait={<SoldierPortrait className="mili-portrait" size={96} avatar={soldier?.avatar_url} />}
+        heading={<h2>{soldier?.nickname || '용사'} · {BRANCHES.find(b => b.value === branch)?.label} {RANK_LABELS[rank]}</h2>}
+      />
     </section>
     <section className="mili-panel">
       {isGuest ? <Link className="mili-row" href="/mypage">로그인 후 휴가를 관리할 수 있어요 ›</Link>

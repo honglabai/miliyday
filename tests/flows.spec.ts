@@ -24,12 +24,20 @@ test('320·390·768px와 큰 글자에서 메뉴와 프로필이 겹치지 않�
   await page.goto('/')
   const profileButton = page.getByRole('button',{name:'내 프로필 열기'})
   await expect(profileButton).toBeVisible()
+  const logo = page.locator('header h1 img')
+  await expect(logo).toHaveAttribute('src', '/icon-192.png')
+  await expect(logo).toHaveJSProperty('naturalWidth', 192)
+  await expect(page.locator('.mili-hero img')).toHaveAttribute('src', '/icon-192.png')
   for (const width of [320,390,768,844]) {
     await page.setViewportSize({width,height:width===844 ? 390 : 844})
     for (const size of ['100%','200%']) {
       await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
       const links = page.locator('nav a')
       await expect(links).toHaveCount(7)
+      await expect(page.locator('header')).toHaveCSS('height', '55px')
+      await expect(logo).toHaveCSS('height', '44px')
+      const brand = await page.locator('header h1').boundingBox()
+      expect(brand!.x + brand!.width).toBeLessThanOrEqual((await profileButton.boundingBox())!.x)
       expect((await profileButton.boundingBox())!.height).toBeGreaterThanOrEqual(44)
       const bounds = await links.evaluateAll(items => items.map(item => item.getBoundingClientRect().width))
       expect(Math.min(...bounds)).toBeGreaterThanOrEqual(44)
@@ -37,6 +45,73 @@ test('320·390·768px와 큰 글자에서 메뉴와 프로필이 겹치지 않�
       expect(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy()
     }
   }
+})
+
+test('홈과 복무현황은 닉네임과 시계 왼쪽에 정사각형 사진을 표시한다', async ({page}) => {
+  await member(page)
+  const avatar = '/images/hero.jpg'
+  await page.route('**/rest/v1/profiles?*', r => r.fulfill({json:{...profile, nickname:'육대장', avatar_url:avatar}}))
+  for (const path of ['/', '/service']) {
+    await page.goto(path)
+    const hero = page.locator('.mili-hero')
+    const photo = hero.locator('img')
+    await expect(photo).toHaveAttribute('src', avatar)
+    await photo.evaluate((img: HTMLImageElement) => img.decode())
+    await expect(page.locator('header h1 img')).toHaveAttribute('src', '/icon-192.png')
+    await expect(page.locator('header button img')).toHaveAttribute('src', avatar)
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({width,height:844})
+      await expect(page.locator('header')).toHaveCSS('height', '55px')
+      const pic = (await photo.boundingBox())!
+      const title = (await hero.getByRole('heading', {name:/육대장/}).boundingBox())!
+      const clock = (await hero.getByRole('timer').boundingBox())!
+      const elapsed = (await hero.getByText('복무기간 중 경과').boundingBox())!
+      expect(pic.width).toBeCloseTo(pic.height, 0)
+      expect(pic.x + pic.width).toBeLessThan(Math.min(title.x, clock.x))
+      expect(title.y).toBeLessThan(pic.y + pic.height)
+      expect(elapsed.y).toBeGreaterThanOrEqual(pic.y + pic.height)
+      expect(elapsed.x).toBeCloseTo(pic.x, 0)
+    }
+  }
+})
+
+test('연동 시 복무 카드에는 용사 사진, 상단 프로필에는 내 사진을 표시한다', async ({page}) => {
+  await member(page)
+  const viewer = {...profile, user_type:'family', connected_soldier_id:'linked', avatar_url:'/icon.png'}
+  const soldier = {...profile, id:'linked', nickname:'연동용사', avatar_url:'/images/hero.jpg'}
+  await page.route('**/rest/v1/profiles?*', r => {
+    const params = new URL(r.request().url()).searchParams
+    const row = params.get('id') === 'eq.linked' ? soldier : viewer
+    const avatar = params.get('select')?.includes('avatar_url') ? row.avatar_url : null
+    return r.fulfill({json:{...row, avatar_url:avatar}})
+  })
+  await page.goto('/')
+  await expect(page.locator('.mili-hero h2')).toContainText(soldier.nickname)
+  await expect(page.locator('.mili-hero img')).toHaveAttribute('src', soldier.avatar_url)
+  await expect(page.locator('header button img')).toHaveAttribute('src', viewer.avatar_url)
+})
+
+test('사진을 열지 못하면 병사 아이콘으로 대체하고 시계 갱신 중에 재요청하지 않는다', async ({page}) => {
+  await member(page)
+  await page.route('**/rest/v1/profiles?*', r => r.fulfill({json:{...profile,avatar_url:'/missing-photo.jpg'}}))
+  let attempts = 0
+  await page.route('**/missing-photo.jpg', r => {
+    attempts++
+    return r.fulfill({status:404,body:''})
+  })
+  await page.clock.setFixedTime(new Date('2026-01-02T10:00:00+09:00'))
+  await page.goto('/')
+  const photo = page.locator('.mili-hero img')
+  await expect(photo).toHaveAttribute('src', '/icon-192.png')
+  await expect(photo).toHaveJSProperty('naturalWidth', 192)
+  await expect(page.locator('header button img')).toHaveAttribute('src', '/icon-192.png')
+  expect(attempts).toBeGreaterThan(0)
+  const initial = attempts
+  const clock = page.getByRole('timer')
+  const value = await clock.innerText()
+  await page.clock.setFixedTime(new Date('2026-01-02T10:00:01+09:00'))
+  await expect(clock).not.toHaveText(value)
+  expect(attempts).toBe(initial)
 })
 
 test('동일 작성 시각 51건을 20건씩 읽고 실패한 페이지를 재시도한다', async ({page}) => {

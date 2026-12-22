@@ -3,6 +3,7 @@ import React, { useEffect, useState, useMemo } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
 import BottomNav from '@/components/BottomNav'
+import SoldierPortrait from '@/components/SoldierPortrait'
 import RankIcon, { type Branch, type RankLevel } from '@/components/RankIcon'
 import { calcAutoRank, RANK_LABELS } from '@/lib/rankUtils'
 
@@ -91,10 +92,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 padding: '5px 8px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
             }}>
-                <h1 style={{
-                    margin: 0, fontSize: '20px', fontWeight: 700,
-                    color: '#0f172a', letterSpacing: '-0.02em', minWidth: 0,
-                }}>슬기로운 병영생활</h1>
+                <h1 className="mili-brand">
+                    <SoldierPortrait className="mili-brand-icon" size={44} />
+                    슬기로운 병영생활
+                </h1>
 
                 {headerProfile && headerProfile.name ? (
                     <button aria-label="내 프로필 열기"
@@ -108,10 +109,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                         position: 'relative',
                     }}>
                         {headerProfile.avatar_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={headerProfile.avatar_url} alt="" style={{
-                                width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover',
-                            }} />
+                            <SoldierPortrait className="mili-profile-icon" size={22} avatar={headerProfile.avatar_url} />
                         ) : (
                             <RankIcon 
                                 level={headerProfile.userType === 'soldier' ? headerProfile.rank : 1} 

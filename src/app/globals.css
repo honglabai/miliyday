@@ -272,6 +272,19 @@ button:disabled { cursor: not-allowed; }
 input, select, textarea { min-width: 0; max-width: 100%; }
 :focus-visible { outline: 3px solid #2155cb !important; outline-offset: 2px; }
 main, header { overflow-wrap: anywhere; }
+.mili-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #0f172a;
+}
+.mili-brand-icon { border-radius: 11px; }
+.mili-profile-icon { flex: none; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
 .market-content { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .menu-content {
   --card-gap: 6px;
@@ -299,6 +312,23 @@ main, header { overflow-wrap: anywhere; }
 .mili-stack { display: grid; gap: var(--card-gap); max-width: 480px; margin: auto; color: #16243b; }
 .mili-panel { background: white; padding: var(--card-padding, 14px); border-radius: 18px; box-shadow: 0 3px 14px #1720380a; min-width: 0; }
 .mili-hero { background: linear-gradient(125deg,#183b2a,#345c25); color: white; }
+.mili-hero .mili-countdown {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+}
+.mili-hero .mili-countdown > div { flex: 1 1 12rem; min-width: 0; }
+.mili-hero h2 { word-break: keep-all; }
+.mili-portrait {
+  flex: none;
+  width: clamp(68px, 23vw, 96px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: white;
+}
 .mili-stack h2 { font-size: 1.16rem; font-weight: 750; }
 .mili-panel h2 { margin-bottom: 4px; }
 .mili-row, .mili-action { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: center; justify-content: space-between; min-height: 44px; }
