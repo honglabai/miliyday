@@ -427,7 +427,7 @@ export default function MyPage() {
       {/* 프로필 카드 */}
       <div style={{
         background: `linear-gradient(135deg, ${accentColor}, ${accentColor}cc)`,
-        borderRadius: '20px', padding: '12px', color: '#fff',
+        borderRadius: '20px', padding: 'var(--card-padding)', color: '#fff',
         boxShadow: `0 8px 24px ${accentColor}40`,
         position: 'relative',
       }}>
@@ -445,7 +445,7 @@ export default function MyPage() {
           ⚙️
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
           <div
             onClick={() => avatarInputRef.current?.click()}
             style={{
@@ -494,7 +494,7 @@ export default function MyPage() {
         {isSoldier ? (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <div style={{
-              padding: '5px 6px', borderRadius: '12px',
+              padding: 'var(--subcard-padding)', borderRadius: '12px',
               background: 'rgba(255,255,255,0.15)',
             }}>
               <div style={{ fontSize: '12px', opacity: 0.7 }}>입대일</div>
@@ -503,7 +503,7 @@ export default function MyPage() {
               </div>
             </div>
             <div style={{
-              padding: '5px 6px', borderRadius: '12px',
+              padding: 'var(--subcard-padding)', borderRadius: '12px',
               background: 'rgba(255,255,255,0.15)',
             }}>
               <div style={{ fontSize: '12px', opacity: 0.7 }}>복무기간</div>
@@ -514,7 +514,7 @@ export default function MyPage() {
           </div>
         ) : connectedSoldier ? (
           <div style={{
-            padding: '6px', borderRadius: '12px',
+            padding: 'var(--subcard-padding)', borderRadius: '12px',
             background: 'rgba(255,255,255,0.15)',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between'
           }}>
@@ -540,7 +540,7 @@ export default function MyPage() {
           </div>
         ) : (
           <div style={{
-            padding: '5px', borderRadius: '12px',
+            padding: 'var(--subcard-padding)', borderRadius: '12px',
             background: 'rgba(255,255,255,0.1)', fontSize: '14px', textAlign: 'center'
           }}>
             연동된 용사가 없습니다. 용사 닉네임으로 연동을 신청하세요.
@@ -551,7 +551,7 @@ export default function MyPage() {
       {/* ── 내 정보 수정 모달 ── */}
       {showInfoEdit && (
         <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100,
+          position: 'fixed', lineHeight: 1.5, top: 0, left: 0, right: 0, bottom: 0, zIndex: 100,
           background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '10px',
         }}>
@@ -645,10 +645,10 @@ export default function MyPage() {
       {/* ── 계급/복무기간 카드 ── */}
       {isSoldier && (
         <div style={{
-          background: '#fff', borderRadius: '20px', padding: '10px',
+          background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
           boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
             <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>내 진급 상황</h3>
             <button onClick={() => setShowRankEdit(!showRankEdit)} style={{
               border: 'none', background: showRankEdit ? '#f1f5f9' : 'transparent',
@@ -661,8 +661,8 @@ export default function MyPage() {
 
           {/* 현재 계급 표시 */}
           <div style={{
-            display: 'flex', alignItems: 'center', gap: '10px', marginBottom: 'var(--card-gap)',
-            padding: '6px', borderRadius: '12px',
+            display: 'flex', alignItems: 'center', gap: '6px', marginBottom: 'var(--card-gap)',
+            padding: 'var(--subcard-padding)', borderRadius: '12px',
             background: `linear-gradient(135deg, ${accentColor}10, ${accentColor}05)`,
             border: `1px solid ${accentColor}15`,
           }}>
@@ -689,7 +689,7 @@ export default function MyPage() {
                 const isCurrent = activeRank === r.value
                 return (
                   <div key={r.value} style={{
-                    textAlign: 'center', padding: '4px 2px', borderRadius: '10px',
+                    textAlign: 'center', padding: '3px 2px', borderRadius: '10px',
                     background: isCurrent ? `${accentColor}10` : '#f8fafc',
                     border: isCurrent ? `1.5px solid ${accentColor}30` : '1.5px solid transparent',
                   }}>
@@ -704,10 +704,10 @@ export default function MyPage() {
           {/* 계급 수정 패널 */}
           {showRankEdit && (
             <div style={{
-              padding: '6px', borderRadius: '12px', background: '#f8fafc',
+              padding: 'var(--subcard-padding)', borderRadius: '12px', background: '#f8fafc',
               border: '1px dashed #d1d5db',
             }}>
-              <div style={{ fontSize: '13px', color: '#526075', marginBottom: '8px' }}>
+              <div style={{ fontSize: '13px', color: '#526075', marginBottom: '4px' }}>
                 조기진급/진급누락 시 수동으로 변경하세요
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
@@ -734,7 +734,7 @@ export default function MyPage() {
               </div>
               {rankOverride != null && (
                 <button onClick={() => handleRankOverride(null)} style={{
-                  marginTop: '8px', width: '100%', padding: '4px', border: 'none',
+                  marginTop: '4px', width: '100%', padding: '4px', border: 'none',
                   background: 'transparent', fontSize: '13px', color: '#526075',
                   cursor: 'pointer',
                 }}>기본 진급으로 되돌리기</button>
@@ -756,7 +756,7 @@ export default function MyPage() {
           {/* ── 연동 관리 카드 (현역병) ── */}
           {isSoldier && (
             <div style={{
-              background: '#fff', borderRadius: '16px', padding: '10px',
+              background: '#fff', borderRadius: '16px', padding: 'var(--card-padding)',
               boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
             }}>
               <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -774,10 +774,10 @@ export default function MyPage() {
                   <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b' }}>📥 받은 연동 신청</div>
                   {receivedRequests.map(req => (
                     <div key={req.id} style={{
-                      padding: '7px', borderRadius: '14px', background: '#fef2f2',
+                      padding: 'var(--subcard-padding)', borderRadius: '14px', background: '#fef2f2',
                       border: '1px solid #fee2e2',
                     }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                         <div style={{
                           width: '36px', height: '36px', borderRadius: '50%',
                           background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -801,7 +801,7 @@ export default function MyPage() {
                         </div>
                       </div>
                       {req.message && (
-                        <div style={{ fontSize: '14px', color: '#475569', marginBottom: '10px', padding: '4px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px' }}>
+                        <div style={{ fontSize: '14px', color: '#475569', marginBottom: '4px', padding: '4px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px' }}>
                           &quot;{req.message}&quot;
                         </div>
                       )}
@@ -819,7 +819,7 @@ export default function MyPage() {
                   ))}
                 </div>
               ) : (
-                <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: '6px', background: '#f8fafc', borderRadius: '12px' }}>
+                <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: 'var(--subcard-padding)', background: '#f8fafc', borderRadius: '12px' }}>
                   받은 연동 신청이 없습니다
                 </div>
               )}
@@ -827,12 +827,12 @@ export default function MyPage() {
               {/* 연동된 지인 */}
               {connectedUsers.length > 0 && (
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '8px' }}>🔗 연동된 지인</div>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>🔗 연동된 지인</div>
                   <div className="mili-subcards">
                     {connectedUsers.map(u => (
                       <div key={u.id} style={{
-                        display: 'flex', alignItems: 'center', gap: '10px',
-                        padding: '5px 6px', borderRadius: '12px', background: '#f8fafc',
+                        display: 'flex', alignItems: 'center', gap: '6px',
+                        padding: 'var(--subcard-padding)', borderRadius: '12px', background: '#f8fafc',
                       }}>
                         <div style={{
                           width: '32px', height: '32px', borderRadius: '50%',
@@ -863,7 +863,7 @@ export default function MyPage() {
           {/* ── 연동 신청 카드 (비현역) ── */}
           {!isSoldier && (
             <div style={{
-              background: '#fff', borderRadius: '16px', padding: '10px',
+              background: '#fff', borderRadius: '16px', padding: 'var(--card-padding)',
               boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
             }}>
               <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
@@ -872,12 +872,12 @@ export default function MyPage() {
 
               {connectedSoldier ? (
                 <div style={{
-                  padding: '7px', borderRadius: '14px',
+                  padding: 'var(--subcard-padding)', borderRadius: '14px',
                   background: `linear-gradient(135deg, ${accentColor}10, ${accentColor}05)`,
-                  border: `1px solid ${accentColor}20`, marginBottom: '12px',
+                  border: `1px solid ${accentColor}20`, marginBottom: '4px',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <RankIcon level={connectedRank} branch={connectedSoldier.branch as Branch} size={28} />
                       <div>
                         <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
@@ -901,7 +901,7 @@ export default function MyPage() {
               ) : (
                 <>
                   {/* 검색 */}
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
                     <input
                       type="text" placeholder="용사 닉네임을 입력하세요"
                       value={searchNickname}
@@ -923,7 +923,7 @@ export default function MyPage() {
 
                   {/* 검색 결과 */}
                   {searchDone && searchResults.length === 0 && (
-                    <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: '8px', background: '#f8fafc', borderRadius: '12px', marginBottom: '12px' }}>
+                    <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: 'var(--subcard-padding)', background: '#f8fafc', borderRadius: '12px', marginBottom: '4px' }}>
                       검색 결과가 없습니다. 닉네임을 다시 확인해주세요.
                     </div>
                   )}
@@ -931,8 +931,8 @@ export default function MyPage() {
                     <div className="mili-subcards">
                       {searchResults.map(soldier => (
                         <div key={soldier.id} style={{
-                          display: 'flex', alignItems: 'center', gap: '10px',
-                          padding: '6px', borderRadius: '14px', background: '#f8fafc',
+                          display: 'flex', alignItems: 'center', gap: '6px',
+                          padding: 'var(--subcard-padding)', borderRadius: '14px', background: '#f8fafc',
                           border: '1px solid #e2e8f0',
                         }}>
                           <div style={{
@@ -971,7 +971,7 @@ export default function MyPage() {
                   {/* 보낸 신청 내역 */}
                   {sentRequests.length > 0 && (
                     <div>
-                      <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '8px' }}>📤 보낸 신청</div>
+                      <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>📤 보낸 신청</div>
                       <div className="mili-subcards">
                         {sentRequests.map(req => {
                           const statusMap: Record<string, { label: string, color: string, bg: string }> = {
@@ -982,8 +982,8 @@ export default function MyPage() {
                           const st = statusMap[req.status] || statusMap.pending
                           return (
                             <div key={req.id} style={{
-                              display: 'flex', alignItems: 'center', gap: '10px',
-                              padding: '5px 6px', borderRadius: '12px', background: '#f8fafc',
+                              display: 'flex', alignItems: 'center', gap: '6px',
+                              padding: 'var(--subcard-padding)', borderRadius: '12px', background: '#f8fafc',
                             }}>
                               <RankIcon level={(req.soldier?.rank_level || 1) as RankLevel} branch={(req.soldier?.branch || 'army') as Branch} size={22} />
                               <div style={{ flex: 1 }}>
@@ -1008,7 +1008,7 @@ export default function MyPage() {
 
 
           <div style={{
-            background: '#fff', borderRadius: '16px', padding: '10px',
+            background: '#fff', borderRadius: '16px', padding: 'var(--card-padding)',
             boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
           }}>
             <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
@@ -1017,7 +1017,7 @@ export default function MyPage() {
 
             {/* 포인트 잔액 */}
             <div style={{
-              padding: '8px', borderRadius: '14px', marginBottom: 'var(--card-gap)',
+              padding: 'var(--subcard-padding)', borderRadius: '14px', marginBottom: 'var(--card-gap)',
               background: `linear-gradient(135deg, ${accentColor}, ${accentColor}cc)`,
               color: '#fff',
             }}>
@@ -1032,7 +1032,7 @@ export default function MyPage() {
 
             {/* 내 초대코드 */}
             <div style={{
-              padding: '7px', borderRadius: '12px', background: '#f8fafc',
+              padding: 'var(--subcard-padding)', borderRadius: '12px', background: '#f8fafc',
               border: '1px solid #e2e8f0', marginBottom: 'var(--card-gap)',
             }}>
               <div style={{ fontSize: '13px', color: '#526075', marginBottom: '6px' }}>내 초대코드</div>
@@ -1074,8 +1074,8 @@ export default function MyPage() {
           }}>
             {/* 마케팅 수신 동의 토글 */}
             <div style={{
-              display: 'flex', alignItems: 'center', gap: '12px',
-              padding: '14px 16px', borderBottom: '1px solid #f1f5f9'
+              display: 'flex', alignItems: 'center', gap: '6px',
+              padding: '4px 8px', minHeight: '44px', borderBottom: '1px solid #f1f5f9'
             }}>
               <span style={{ fontSize: '20px' }}>🔔</span>
               <div style={{ flex: 1 }}>
@@ -1107,8 +1107,8 @@ export default function MyPage() {
                 if ('href' in item && item.href) router.push(item.href)
                 if ('action' in item && item.action) item.action()
               }} style={{
-                display: 'flex', alignItems: 'center', gap: '12px',
-                padding: '14px 16px', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', gap: '6px',
+                padding: '4px 8px', minHeight: '44px', cursor: 'pointer',
                 borderBottom: idx < MENU_ITEMS.length - 1 ? '1px solid #f1f5f9' : 'none',
               }}>
                 <span style={{ fontSize: '20px' }}>{item.icon}</span>
@@ -1124,7 +1124,7 @@ export default function MyPage() {
           {/* Legal Modal */}
           {legalModal.show && (
             <div style={{
-              position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+              position: 'fixed', lineHeight: 1.5, top: 0, left: 0, right: 0, bottom: 0,
               backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center',
               zIndex: 1000, padding: '10px'
             }}>

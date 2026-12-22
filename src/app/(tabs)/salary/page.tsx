@@ -101,7 +101,7 @@ export default function SalaryPage() {
       {/* ── 월급 대시보드 ── */}
       <div style={{
         background: 'linear-gradient(135deg, #1e293b, #334155)',
-        borderRadius: '20px', padding: '12px', color: '#fff',
+        borderRadius: '20px', padding: 'var(--card-padding)', color: '#fff',
         boxShadow: '0 8px 24px rgba(30,41,59,0.3)',
         position: 'relative', overflow: 'hidden',
       }}>
@@ -114,12 +114,12 @@ export default function SalaryPage() {
           borderRadius: '50%', background: 'rgba(139,92,246,0.08)',
         }} />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
           <span style={{ fontSize: '22px' }}>💰</span>
           <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>월급 현황 · {branchInfo.label} · 2026년 기준</h2>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '4px' }}>
           <span style={{
             fontSize: '13px', fontWeight: 700, padding: '3px 5px', borderRadius: '20px',
             background: 'rgba(255,255,255,0.12)', color: '#fde68a',
@@ -135,7 +135,7 @@ export default function SalaryPage() {
           display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: 'var(--card-gap)',
         }}>
           <div style={{
-            padding: '5px 6px', borderRadius: '12px',
+            padding: 'var(--subcard-padding)', borderRadius: '12px',
             background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(8px)',
           }}>
             <div style={{ fontSize: '12px', opacity: 0.7 }}>복무기간 총 월급</div>
@@ -144,7 +144,7 @@ export default function SalaryPage() {
             </div>
           </div>
           <div style={{
-            padding: '5px 6px', borderRadius: '12px',
+            padding: 'var(--subcard-padding)', borderRadius: '12px',
             background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(8px)',
           }}>
             <div style={{ fontSize: '12px', opacity: 0.7 }}>
@@ -159,7 +159,7 @@ export default function SalaryPage() {
         {/* 진급 D-Day */}
         {nextPromotion && (
           <div style={{
-            marginTop: 'var(--card-gap)', padding: '4px 6px', borderRadius: '10px',
+            marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '10px',
             background: 'rgba(255,255,255,0.1)', display: 'flex',
             alignItems: 'center', justifyContent: 'space-between',
           }}>
@@ -176,7 +176,7 @@ export default function SalaryPage() {
         <div style={{ display: 'flex', gap: '6px', marginTop: 'var(--card-gap)' }}>
           {([1, 2, 3, 4] as RankLevel[]).map(r => (
             <div key={r} style={{
-              flex: 1, textAlign: 'center', padding: '4px 3px', borderRadius: '10px',
+              flex: 1, textAlign: 'center', padding: '3px 2px', borderRadius: '10px',
               background: r === rankLevel ? 'rgba(251,191,36,0.15)' : 'rgba(255,255,255,0.05)',
               border: r === rankLevel ? '1.5px solid rgba(251,191,36,0.4)' : '1px solid rgba(255,255,255,0.06)',
               transition: 'all 0.3s',
@@ -190,7 +190,7 @@ export default function SalaryPage() {
 
       {/* ── 월급 캘린더 (타임라인) ── */}
       <div style={{
-        background: '#fff', borderRadius: '20px', padding: '10px',
+        background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
         <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -199,7 +199,7 @@ export default function SalaryPage() {
 
         {monthlyEntries.length === 0 ? (
           <div style={{
-            textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#f8fafc',
+            textAlign: 'center', padding: 'var(--card-padding)', borderRadius: '12px', background: '#f8fafc',
             color: '#526075', fontSize: '15px',
           }}>마이페이지에서 입대일을 입력하면 월급 캘린더가 표시됩니다</div>
         ) : (
@@ -212,7 +212,7 @@ export default function SalaryPage() {
 
               return (
                 <div key={i} aria-current={isCurrent ? 'date' : undefined} className="salary-month" style={{
-                  padding: '5px 4px', borderRadius: '12px', textAlign: 'center',
+                  padding: '4px 2px', borderRadius: '12px', textAlign: 'center',
                   background: isCurrent ? `${RANK_COLORS[e.rank]}10` : isPast ? '#f8fafc' : '#fff',
                   border: isCurrent ? `2px solid ${RANK_COLORS[e.rank]}` : '1px solid #f1f5f9',
                   opacity: isPast && !isCurrent ? 0.6 : 1,
@@ -227,11 +227,11 @@ export default function SalaryPage() {
                       whiteSpace: 'nowrap',
                     }}>🎉 진급</div>
                   )}
-                  <div style={{ fontSize: '11px', color: '#526075', margin: '4px 0' }}>
+                  <div style={{ fontSize: '11px', color: '#526075', margin: '2px 0' }}>
                     {e.label}
                   </div>
                   <div style={{
-                    width: '8px', height: '8px', borderRadius: '50%', margin: '0 auto 4px',
+                    width: '8px', height: '8px', borderRadius: '50%', margin: '0 auto 2px',
                     background: RANK_COLORS[e.rank],
                   }} />
                   <div style={{
@@ -252,19 +252,19 @@ export default function SalaryPage() {
 
       {/* ── 적금 시뮬레이터 ── */}
       <div style={{
-        background: '#fff', borderRadius: '20px', padding: '10px',
+        background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
         <h3 style={{ margin: '0 0 4px', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
           🏦 장병내일준비적금 시뮬레이터
         </h3>
-        <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#64748b', lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#64748b', wordBreak: 'keep-all', textWrap: 'balance' }}>
           전 기간 납입 가정 · 본인 원금 연 5% 단리 · 비과세 · 정부 100% 매칭
         </p>
 
         {/* 슬라이더 */}
-        <div style={{ marginBottom: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
+        <div style={{ marginBottom: '4px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' }}>
             <span style={{ fontSize: '14px', color: '#526075' }}>월 납입액</span>
             <span style={{ fontSize: '22px', fontWeight: 900, color: '#0f172a' }}>
               {(monthlyDeposit / 10000).toFixed(0)}만원
@@ -332,7 +332,7 @@ export default function SalaryPage() {
             ].map(item => (
               <div key={item.label} style={{
                 display: 'flex', flexWrap: 'wrap', gap: '2px 4px', alignItems: 'center', justifyContent: 'space-between',
-                padding: '4px 5px', borderRadius: '10px', background: '#f8fafc',
+                padding: 'var(--subcard-padding)', borderRadius: '10px', background: '#f8fafc',
               }}>
                 <span style={{ fontSize: '13px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px', wordBreak: 'keep-all' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: item.color, display: 'inline-block' }} />
@@ -348,7 +348,7 @@ export default function SalaryPage() {
 
         {/* 총액 요약 */}
         <div style={{
-          marginTop: 'var(--card-gap)', padding: '7px', borderRadius: '14px',
+          marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '14px',
           background: 'linear-gradient(135deg, #6366f110, #10b98110)',
           border: '1px solid #6366f120',
         }}>
@@ -369,9 +369,9 @@ export default function SalaryPage() {
 
         {/* 안내 */}
         <div style={{
-          marginTop: 'var(--card-gap)', padding: '5px 6px', borderRadius: '10px',
+          marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '10px',
           background: '#fffbeb', border: '1px solid #fef3c7',
-          fontSize: '12px', color: '#92400e', lineHeight: 1.6,
+          fontSize: '12px', color: '#92400e', lineHeight: 'var(--body-leading)',
         }}>
           실제 이자와 지원금은 가입 은행의 금리, 납입일, 만기 및 지원 요건에 따라 달라집니다.
         </div>

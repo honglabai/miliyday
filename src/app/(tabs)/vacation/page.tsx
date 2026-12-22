@@ -134,14 +134,14 @@ export default function VacationPage() {
       {/* ── 휴가 D-Day 배너 ── */}
       <div style={{
         background: 'linear-gradient(135deg, #059669, #10b981)',
-        borderRadius: '20px', padding: '12px', color: '#fff',
+        borderRadius: '20px', padding: 'var(--card-padding)', color: '#fff',
         boxShadow: '0 8px 24px rgba(5,150,105,0.3)',
         position: 'relative', overflow: 'hidden',
       }}>
         <div style={{ position: 'absolute', top: '-15px', right: '-15px', width: '70px', height: '70px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />
         <div style={{ position: 'absolute', bottom: '-25px', left: '30px', width: '50px', height: '50px', borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '22px' }}>🗓️</span>
             <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>휴가 관리</h2>
@@ -164,13 +164,13 @@ export default function VacationPage() {
         </div>
 
         {nextDDay ? (
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
             <div>
               <div style={{ fontSize: '12px', opacity: 0.8 }}>다음 휴가까지</div>
               <div style={{ fontSize: '36px', fontWeight: 900, lineHeight: 1.1 }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
             </div>
             <div style={{
-              padding: '4px 6px', borderRadius: '12px',
+              padding: 'var(--subcard-padding)', borderRadius: '12px',
               background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', flex: 1,
             }}>
               <div style={{ fontSize: '14px', fontWeight: 700 }}>{nextDDay.record.title}</div>
@@ -186,8 +186,8 @@ export default function VacationPage() {
         )}
 
         {/* 전체 진행 바 */}
-        <div style={{ marginTop: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+        <div style={{ marginTop: '4px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
             <span style={{ fontSize: '12px', opacity: 0.8 }}>사용 {totalUsed}일 · 예정 {totalPlanned}일 / 총 {totalBudget}일</span>
             <span style={{ fontSize: '12px', opacity: 0.8 }}>가용 {totalRemaining}일</span>
           </div>
@@ -202,7 +202,7 @@ export default function VacationPage() {
 
       {/* ── 종류별 잔여 현황 ── */}
       <div style={{
-        background: '#fff', borderRadius: '20px', padding: '10px',
+        background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--card-gap)' }}>
@@ -224,12 +224,12 @@ export default function VacationPage() {
             const pct = total > 0 ? Math.min(100, (used / total) * 100) : 0
             return (
               <div key={t.value} style={{
-                display: 'flex', alignItems: 'center', gap: '10px',
-                padding: '5px 6px', borderRadius: '12px', background: '#f8fafc',
+                display: 'flex', alignItems: 'center', gap: '6px',
+                padding: 'var(--subcard-padding)', borderRadius: '12px', background: '#f8fafc',
               }}>
                 <span style={{ fontSize: '18px', flexShrink: 0 }}>{t.emoji}</span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
                     <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>{t.label}</span>
                     <span style={{ fontSize: '13px', color: remaining > 0 ? t.color : '#ef4444', fontWeight: 700 }}>
                       {remaining}일 남음
@@ -253,10 +253,10 @@ export default function VacationPage() {
         {/* 일수 설정 패널 */}
         {showBudgetEdit && (
           <div style={{
-            marginTop: 'var(--card-gap)', padding: '7px', borderRadius: '14px',
+            marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '14px',
             background: '#f8fafc', border: '1px solid #e2e8f0',
           }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', marginBottom: '10px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', marginBottom: '4px' }}>
               💡 각 휴가 종류의 총 일수를 설정하세요
             </div>
             <div className="mili-subcards">
@@ -277,7 +277,7 @@ export default function VacationPage() {
               ))}
             </div>
             <button disabled={saving} onClick={handleBudgetSave} style={{
-              marginTop: '10px', width: '100%', padding: '5px', borderRadius: '10px',
+              marginTop: '4px', width: '100%', padding: '5px', borderRadius: '10px',
               border: 'none', background: '#10b981', color: '#fff',
               fontSize: '15px', fontWeight: 700, cursor: 'pointer',
             }}>저장</button>
@@ -288,7 +288,7 @@ export default function VacationPage() {
       {/* ── 휴가 등록 버튼 ── */}
       {!isShared && (
         <button aria-expanded={showForm} onClick={() => setShowForm(!showForm)} style={{
-          width: '100%', padding: '7px', borderRadius: '14px', border: 'none',
+          width: '100%', padding: 'var(--subcard-padding)', borderRadius: '14px', border: 'none',
           background: showForm ? '#f1f5f9' : 'linear-gradient(135deg, #059669, #10b981)',
           color: showForm ? '#64748b' : '#fff',
           fontSize: '16px', fontWeight: 700, cursor: 'pointer',
@@ -302,18 +302,18 @@ export default function VacationPage() {
       {/* ── 휴가 등록 폼 ── */}
       {showForm && (
         <div style={{
-          background: '#fff', borderRadius: '20px', padding: '10px',
+          background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
           boxShadow: '0 4px 16px rgba(0,0,0,0.06)', border: '1px solid #e2e8f0',
         }}>
-          <h3 style={{ margin: '0 0 14px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
+          <h3 style={{ margin: '0 0 4px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
             🗓️ 휴가 등록
           </h3>
 
           {/* 종류 선택 */}
-          <div style={{ display: 'flex', gap: '6px', marginBottom: '12px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' }}>
             {VACATION_TYPES.map(t => (
               <button key={t.value} onClick={() => setFormType(t.value)} style={{
-                padding: '4px 6px', borderRadius: '12px', border: 'none',
+                padding: 'var(--subcard-padding)', borderRadius: '12px', border: 'none',
                 background: formType === t.value ? t.color : '#f1f5f9',
                 color: formType === t.value ? '#fff' : '#64748b',
                 fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
@@ -325,12 +325,12 @@ export default function VacationPage() {
           <input value={formTitle} onChange={e => setFormTitle(e.target.value)}
             placeholder="제목 (예: 첫 정기휴가)" style={{
               width: '100%', padding: '5px 6px', borderRadius: '10px',
-              border: '1px solid #e2e8f0', fontSize: '16px', marginBottom: '8px',
+              border: '1px solid #e2e8f0', fontSize: '16px', marginBottom: '4px',
               outline: 'none', boxSizing: 'border-box',
             }} />
 
           {/* 날짜 */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '4px' }}>
             <div>
               <label style={{ fontSize: '12px', color: '#526075', marginBottom: '4px', display: 'block' }}>시작일</label>
               <input type="date" value={formStart} onChange={e => setFormStart(e.target.value)} style={{
@@ -347,7 +347,7 @@ export default function VacationPage() {
             </div>
           </div>
           {formStart && formEnd && (
-            <div style={{ fontSize: '14px', color: '#10b981', fontWeight: 700, marginBottom: '8px' }}>
+            <div style={{ fontSize: '14px', color: '#10b981', fontWeight: 700, marginBottom: '4px' }}>
               📅 총 {daysBetweenInclusive(formStart, formEnd)}일
             </div>
           )}
@@ -356,7 +356,7 @@ export default function VacationPage() {
           <input value={formMemo} onChange={e => setFormMemo(e.target.value)}
             placeholder="메모 (선택)" style={{
               width: '100%', padding: '5px 6px', borderRadius: '10px',
-              border: '1px solid #e2e8f0', fontSize: '16px', marginBottom: '12px',
+              border: '1px solid #e2e8f0', fontSize: '16px', marginBottom: '4px',
               outline: 'none', boxSizing: 'border-box',
             }} />
 
@@ -373,7 +373,7 @@ export default function VacationPage() {
 
       {/* ── 휴가 기록 목록 ── */}
       <div style={{
-        background: '#fff', borderRadius: '20px', padding: '10px',
+        background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
         {/* 탭 */}
@@ -396,7 +396,7 @@ export default function VacationPage() {
         {/* 목록 */}
         {(activeTab === 'upcoming' ? upcomingRecords : pastRecords).length === 0 ? (
           <div style={{
-            textAlign: 'center', padding: '15px 10px', borderRadius: '12px', background: '#f8fafc',
+            textAlign: 'center', padding: 'var(--card-padding)', borderRadius: '12px', background: '#f8fafc',
             color: '#526075', fontSize: '15px',
           }}>
             {activeTab === 'upcoming' ? isShared ? '예정된 휴가가 없습니다' : '예정된 휴가가 없습니다. 위의 휴가 등록하기를 눌러 주세요.' : '아직 사용한 휴가가 없습니다'}
@@ -409,8 +409,8 @@ export default function VacationPage() {
               const isOngoing = startDate <= today && new Date(r.endDate) >= today
               return (
                 <div key={r.id} style={{
-                  display: 'flex', alignItems: 'center', gap: '10px',
-                  padding: '6px', borderRadius: '14px',
+                  display: 'flex', alignItems: 'center', gap: '6px',
+                  padding: '2px 5px', borderRadius: '14px',
                   background: isOngoing ? `${typeInfo.color}08` : '#f8fafc',
                   border: isOngoing ? `1.5px solid ${typeInfo.color}30` : '1px solid #f1f5f9',
                   transition: 'all 0.2s',

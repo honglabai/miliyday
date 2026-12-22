@@ -24,12 +24,20 @@ test('320·390·768px와 큰 글자에서 메뉴와 프로필이 겹치지 않�
   await page.goto('/')
   const profileButton = page.getByRole('button',{name:'내 프로필 열기'})
   await expect(profileButton).toBeVisible()
+  const logo = page.locator('header h1 img')
+  await expect(logo).toHaveAttribute('src', '/icon-192.png')
+  await expect(logo).toHaveJSProperty('naturalWidth', 192)
+  await expect(page.locator('.mili-hero img')).toHaveAttribute('src', '/icon-192.png')
   for (const width of [320,390,768,844]) {
     await page.setViewportSize({width,height:width===844 ? 390 : 844})
     for (const size of ['100%','200%']) {
       await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
       const links = page.locator('nav a')
       await expect(links).toHaveCount(7)
+      await expect(page.locator('header')).toHaveCSS('height', '55px')
+      await expect(logo).toHaveCSS('height', '44px')
+      const brand = await page.locator('header h1').boundingBox()
+      expect(brand!.x + brand!.width).toBeLessThanOrEqual((await profileButton.boundingBox())!.x)
       expect((await profileButton.boundingBox())!.height).toBeGreaterThanOrEqual(44)
       const bounds = await links.evaluateAll(items => items.map(item => item.getBoundingClientRect().width))
       expect(Math.min(...bounds)).toBeGreaterThanOrEqual(44)
@@ -37,6 +45,73 @@ test('320·390·768px와 큰 글자에서 메뉴와 프로필이 겹치지 않�
       expect(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy()
     }
   }
+})
+
+test('홈과 복무현황은 닉네임과 시계 왼쪽에 정사각형 사진을 표시한다', async ({page}) => {
+  await member(page)
+  const avatar = '/images/hero.jpg'
+  await page.route('**/rest/v1/profiles?*', r => r.fulfill({json:{...profile, nickname:'육대장', avatar_url:avatar}}))
+  for (const path of ['/', '/service']) {
+    await page.goto(path)
+    const hero = page.locator('.mili-hero')
+    const photo = hero.locator('img')
+    await expect(photo).toHaveAttribute('src', avatar)
+    await photo.evaluate((img: HTMLImageElement) => img.decode())
+    await expect(page.locator('header h1 img')).toHaveAttribute('src', '/icon-192.png')
+    await expect(page.locator('header button img')).toHaveAttribute('src', avatar)
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({width,height:844})
+      await expect(page.locator('header')).toHaveCSS('height', '55px')
+      const pic = (await photo.boundingBox())!
+      const title = (await hero.getByRole('heading', {name:/육대장/}).boundingBox())!
+      const clock = (await hero.getByRole('timer').boundingBox())!
+      const elapsed = (await hero.getByText('복무기간 중 경과').boundingBox())!
+      expect(pic.width).toBeCloseTo(pic.height, 0)
+      expect(pic.x + pic.width).toBeLessThan(Math.min(title.x, clock.x))
+      expect(title.y).toBeLessThan(pic.y + pic.height)
+      expect(elapsed.y).toBeGreaterThanOrEqual(pic.y + pic.height)
+      expect(elapsed.x).toBeCloseTo(pic.x, 0)
+    }
+  }
+})
+
+test('연동 시 복무 카드에는 용사 사진, 상단 프로필에는 내 사진을 표시한다', async ({page}) => {
+  await member(page)
+  const viewer = {...profile, user_type:'family', connected_soldier_id:'linked', avatar_url:'/icon.png'}
+  const soldier = {...profile, id:'linked', nickname:'연동용사', avatar_url:'/images/hero.jpg'}
+  await page.route('**/rest/v1/profiles?*', r => {
+    const params = new URL(r.request().url()).searchParams
+    const row = params.get('id') === 'eq.linked' ? soldier : viewer
+    const avatar = params.get('select')?.includes('avatar_url') ? row.avatar_url : null
+    return r.fulfill({json:{...row, avatar_url:avatar}})
+  })
+  await page.goto('/')
+  await expect(page.locator('.mili-hero h2')).toContainText(soldier.nickname)
+  await expect(page.locator('.mili-hero img')).toHaveAttribute('src', soldier.avatar_url)
+  await expect(page.locator('header button img')).toHaveAttribute('src', viewer.avatar_url)
+})
+
+test('사진을 열지 못하면 병사 아이콘으로 대체하고 시계 갱신 중에 재요청하지 않는다', async ({page}) => {
+  await member(page)
+  await page.route('**/rest/v1/profiles?*', r => r.fulfill({json:{...profile,avatar_url:'/missing-photo.jpg'}}))
+  let attempts = 0
+  await page.route('**/missing-photo.jpg', r => {
+    attempts++
+    return r.fulfill({status:404,body:''})
+  })
+  await page.clock.setFixedTime(new Date('2026-01-02T10:00:00+09:00'))
+  await page.goto('/')
+  const photo = page.locator('.mili-hero img')
+  await expect(photo).toHaveAttribute('src', '/icon-192.png')
+  await expect(photo).toHaveJSProperty('naturalWidth', 192)
+  await expect(page.locator('header button img')).toHaveAttribute('src', '/icon-192.png')
+  expect(attempts).toBeGreaterThan(0)
+  const initial = attempts
+  const clock = page.getByRole('timer')
+  const value = await clock.innerText()
+  await page.clock.setFixedTime(new Date('2026-01-02T10:00:01+09:00'))
+  await expect(clock).not.toHaveText(value)
+  expect(attempts).toBe(initial)
 })
 
 test('동일 작성 시각 51건을 20건씩 읽고 실패한 페이지를 재시도한다', async ({page}) => {
@@ -223,17 +298,37 @@ async function expectCardGap(page: Page, selector: string, expected: number) {
   expect(gaps.every(gap => Math.abs(gap - expected) < 0.1)).toBeTruthy()
 }
 
-test('홈과 복무현황은 박스 안쪽 여백을 유지하고 박스 간격만 6px로 줄인다', async ({page}) => {
+test('홈과 복무현황은 안쪽 여백과 줄 높이를 줄이고 박스 간격과 터치 영역을 유지한다', async ({page}) => {
   await guest(page)
   await page.route('https://*.supabase.co/**', route => route.fulfill({json:[]}))
   for (const path of ['/', '/service']) {
     await page.goto(path)
     await expect(page.getByRole('timer')).toBeVisible()
     const first = page.locator('.mili-panel').first()
-    await expect(first).toHaveCSS('padding-top','14px')
+    await expect(first).toHaveCSS('padding','6px 8px')
+    await expect(first).toHaveCSS('line-height','16.8px')
+    await expect(first.locator('.mili-row').first()).toHaveCSS('height','28px')
+    await expect(page.locator('.mili-panel a.mili-row')).toHaveCSS('min-height','44px')
     await expect(first).toHaveCSS('border-radius','18px')
     await expectCardGap(page, '.mili-stack > .mili-panel', 6)
   }
+})
+
+test('월급, 마이페이지, 밀포인트의 요약 박스도 같은 여백을 사용한다', async ({page}) => {
+  await member(page)
+  await page.route('**/rest/v1/profiles?select=points&*', r => r.fulfill({json:{points:500}}))
+  await page.route('**/rest/v1/point_transactions**', r => r.fulfill({json:Array.from({length:12}, (_,i) => ({
+    id:String(i), type:'post_reward', description:'글 작성 ' + i, amount:50, created_at:'2026-12-01T00:00:00Z'
+  }))}))
+  await page.setViewportSize({width:390,height:844})
+  for (const path of ['/salary', '/mypage', '/points']) {
+    await page.goto(path)
+    const summary = page.locator('main > .mili-cards > div').first()
+    await expect(summary).toHaveCSS('padding', '6px 8px')
+    await expect(summary).toHaveCSS('line-height', '16.8px')
+  }
+  const tenth = await page.getByText('글 작성 9', {exact:true}).boundingBox()
+  expect(tenth!.y + tenth!.height).toBeLessThanOrEqual((await page.getByRole('navigation').boundingBox())!.y)
 })
 
 test('휴가 화면의 큰 박스 사이에는 6px, 안쪽 일정 사이에는 4px을 둔다', async ({page}) => {
@@ -243,6 +338,8 @@ test('휴가 화면의 큰 박스 사이에는 6px, 안쪽 일정 사이에는 4
       start_date:'2099-01-'+day,end_date:'2099-01-'+day}))}))
   await page.goto('/vacation')
   await expect(page.getByText('휴가 07')).toBeVisible()
+  await expect(page.locator('main > .mili-cards > div').first()).toHaveCSS('padding', '6px 8px')
+  await expect(page.getByRole('button', {name:'휴가 07 삭제'})).toHaveCSS('min-height', '44px')
   await expectCardGap(page, 'main > .mili-cards > *', 6)
   await expectCardGap(page, 'main > .mili-cards > div:last-child .mili-subcards > div', 4)
 })
@@ -250,7 +347,8 @@ test('휴가 화면의 큰 박스 사이에는 6px, 안쪽 일정 사이에는 4
 test('커뮤니티와 혜택은 게시글을 6px 간격의 박스로 표시하고 버튼 크기를 유지한다', async ({ page }) => {
   await guest(page)
   const rows = Array.from({length: 6}, (_, i) => ({
-    id: String(i), user_id: 'writer', title: '휴가 준비 ' + i, body: '출발 전에 일정을 확인해 주세요.',
+    id: String(i), user_id: 'writer', title: '휴가 준비 ' + i,
+    body: i === 5 ? '첫 번째 줄\n둘째 줄\n마지막 줄' : '출발 전에 일정을 확인해 주세요.',
     profiles: profile, created_at: '2026-12-01T00:00:00Z', category: '꿀팁', likes_count: 2, comments_count: 1
   }))
   await page.route('https://*.supabase.co/**', r => r.fulfill({json: rows}))
@@ -262,6 +360,13 @@ test('커뮤니티와 혜택은 게시글을 6px 간격의 박스로 표시하�
     await expect(posts.nth(1)).toHaveCSS('border-radius', '16px')
     await expect(posts.nth(1)).not.toHaveCSS('box-shadow', 'none')
     await expectCardGap(page, 'article', 6)
+    const body = posts.first().locator('.post-body p')
+    await expect(body).toHaveCSS('font-size', '15px')
+    await expect(body).toHaveCSS('line-height', '16.8px')
+    const multiline = posts.last().locator('.post-body p')
+    expect((await multiline.boundingBox())!.height).toBeCloseTo(16.8 * 3, 0)
+    const fourth = await posts.nth(3).boundingBox()
+    expect(fourth!.y + fourth!.height).toBeLessThanOrEqual((await page.getByRole('navigation').boundingBox())!.y)
     const actions = await posts.first().getByRole('button').evaluateAll(buttons =>
       buttons.map(button => button.getBoundingClientRect().height))
     expect(actions.length).toBeGreaterThanOrEqual(4)
@@ -282,6 +387,8 @@ test('생활공유 글쓰기는 목록 위에 있고 사진과 본문이 그대�
   await page.goto('/share')
   const article = page.locator('article')
   await expect(article).toContainText('생활공유 본문')
+  await expect(article.locator('p.post-body')).toHaveCSS('font-size','16px')
+  await expect(article.locator('p.post-body')).toHaveCSS('line-height','16.8px')
   await expect(article).toHaveCSS('border-radius', '16px')
   await expect(article.getByAltText('post')).toHaveCount(2)
   const write = page.getByRole('button',{name:/글쓰기/})

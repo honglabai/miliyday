@@ -318,7 +318,7 @@ export default function MilitaryBoardPage() {
 
                 {/* 본문 */}
                 {editingPostId === p.id ? (
-                  <div className="post-body" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div className="post-body" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <select
                         value={editCategory}
@@ -344,8 +344,8 @@ export default function MilitaryBoardPage() {
                   </div>
                 ) : (
                   <div className="post-body">
-                    <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
-                    <p style={{ margin: 0, fontSize: '15px', color: '#475569', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{p.body}</p>
+                    <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
+                    <p style={{ margin: 0, fontSize: '15px', color: '#475569', whiteSpace: 'pre-wrap' }}>{p.body}</p>
                   </div>
                 )}
 
