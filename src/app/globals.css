@@ -291,9 +291,9 @@ main, header { overflow-wrap: anywhere; }
   --subcard-gap: 4px;
   --card-padding: 6px 8px;
   --subcard-padding: 3px 5px;
-  /* 기존 줄 높이 1.5와 긴 본문 1.6의 70%. 글자 크기에 따라 함께 확대한다. */
-  --card-leading: 1.05;
-  --body-leading: 1.12;
+  /* 16px 일반 글과 15px 본문의 줄 높이를 모두 18.48px로 맞춘다. */
+  --card-leading: 1.155;
+  --body-leading: 1.232;
   flex: 1;
   max-width: 100%;
   overflow-x: hidden;
