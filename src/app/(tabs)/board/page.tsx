@@ -439,7 +439,7 @@ export default function MilitaryBoardPage() {
         }}>
           <div style={{
             background: '#fff', width: '100%', maxWidth: '400px', borderRadius: '24px',
-            padding: '12px', paddingBottom: '32px'
+            padding: 'var(--dialog-padding)', paddingBottom: '35.2px'
           }}>
             <h3 className="mili-title" style={{ margin: '0 0 16px' }}>새 게시물 작성</h3>
 

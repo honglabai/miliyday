@@ -389,7 +389,7 @@ export default function SharePage() {
           {/* Modal Header */}
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            padding: '8px', borderBottom: '1px solid #f1f5f9'
+            padding: '8.8px 8px', borderBottom: '1px solid #f1f5f9'
           }}>
             <button onClick={() => setShowModal(false)} className="mili-minor" style={{ border: 'none', background: 'none', color: '#0f172a', padding: 0 }}>✕</button>
             <h3 className="mili-title" style={{ margin: 0 }}>글 쓰기</h3>
@@ -408,7 +408,7 @@ export default function SharePage() {
           </div>
 
           {/* User Info & Visibility */}
-          <div style={{ padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ padding: '8.8px 8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{
                 width: '36px', height: '36px', borderRadius: '50%',
@@ -450,7 +450,7 @@ export default function SharePage() {
 
           {/* Image Previews */}
           {images.length > 0 && (
-            <div style={{ display: 'flex', gap: '8px', padding: '8px', overflowX: 'auto', borderTop: '1px solid #f8fafc' }}>
+            <div style={{ display: 'flex', gap: '8px', padding: '8.8px 8px', overflowX: 'auto', borderTop: '1px solid #f8fafc' }}>
               {images.map((img, idx) => (
                 <div key={idx} style={{ position: 'relative', width: '80px', height: '80px', flexShrink: 0, borderRadius: '8px', overflow: 'hidden' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -471,7 +471,7 @@ export default function SharePage() {
 
           {/* Toolbar Setup */}
           <div style={{
-            padding: '6px 8px', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: '16px',
+            padding: 'var(--card-padding)', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: '16px',
             background: '#f8fafc'
           }}>
             <button

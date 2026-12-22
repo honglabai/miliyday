@@ -176,7 +176,7 @@ export default function SalaryPage() {
         <div style={{ display: 'flex', gap: '6px', marginTop: 'var(--card-gap)' }}>
           {([1, 2, 3, 4] as RankLevel[]).map(r => (
             <div key={r} style={{
-              flex: 1, textAlign: 'center', padding: '3px 2px', borderRadius: '10px',
+              flex: 1, textAlign: 'center', padding: '3.3px 2px', borderRadius: '10px',
               background: r === rankLevel ? 'rgba(251,191,36,0.15)' : 'rgba(255,255,255,0.05)',
               border: r === rankLevel ? '1.5px solid rgba(251,191,36,0.4)' : '1px solid rgba(255,255,255,0.06)',
               transition: 'all 0.3s',
@@ -212,7 +212,7 @@ export default function SalaryPage() {
 
               return (
                 <div key={i} aria-current={isCurrent ? 'date' : undefined} className="salary-month" style={{
-                  padding: '4px 2px', borderRadius: '12px', textAlign: 'center',
+                  padding: '4.4px 2px', borderRadius: '12px', textAlign: 'center',
                   background: isCurrent ? `${RANK_COLORS[e.rank]}10` : isPast ? '#f8fafc' : '#fff',
                   border: isCurrent ? `2px solid ${RANK_COLORS[e.rank]}` : '1px solid #f1f5f9',
                   opacity: isPast && !isCurrent ? 0.6 : 1,

@@ -132,7 +132,7 @@ export default function PointsPage() {
             return (
               <div key={item.id} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '4px 8px', minHeight: '44px',
+                padding: 'var(--row-padding)', minHeight: '44px',
                 borderBottom: idx < history.length - 1 ? '1px solid #f8fafc' : 'none',
               }}>
                 <div style={{

@@ -556,7 +556,7 @@ export default function MyPage() {
         }}>
           <div style={{
             background: '#fff', borderRadius: '24px', width: '100%', maxWidth: '400px',
-            padding: '12px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
+            padding: 'var(--dialog-padding)', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
           }}>
             <h3 className="mili-title" style={{ margin: '0 0 20px', color: '#0f172a' }}>내 정보 수정</h3>
 
@@ -689,7 +689,7 @@ export default function MyPage() {
                 const isCurrent = activeRank === r.value
                 return (
                   <div key={r.value} style={{
-                    textAlign: 'center', padding: '3px 2px', borderRadius: '10px',
+                    textAlign: 'center', padding: '3.3px 2px', borderRadius: '10px',
                     background: isCurrent ? `${accentColor}10` : '#f8fafc',
                     border: isCurrent ? `1.5px solid ${accentColor}30` : '1.5px solid transparent',
                   }}>
@@ -801,7 +801,7 @@ export default function MyPage() {
                         </div>
                       </div>
                       {req.message && (
-                        <div className="mili-copy" style={{ color: '#475569', marginBottom: '4px', padding: '4px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px' }}>
+                        <div className="mili-copy" style={{ color: '#475569', marginBottom: '4px', padding: '4.4px 4px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px' }}>
                           &quot;{req.message}&quot;
                         </div>
                       )}
@@ -1074,7 +1074,7 @@ export default function MyPage() {
             {/* 마케팅 수신 동의 토글 */}
             <div style={{
               display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '4px 8px', minHeight: '44px', borderBottom: '1px solid #f1f5f9'
+              padding: 'var(--row-padding)', minHeight: '44px', borderBottom: '1px solid #f1f5f9'
             }}>
               <span style={{ fontSize: '20px' }}>🔔</span>
               <div style={{ flex: 1 }}>
@@ -1107,7 +1107,7 @@ export default function MyPage() {
                 if ('action' in item && item.action) item.action()
               }} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '4px 8px', minHeight: '44px', cursor: 'pointer',
+                padding: 'var(--row-padding)', minHeight: '44px', cursor: 'pointer',
                 borderBottom: idx < MENU_ITEMS.length - 1 ? '1px solid #f1f5f9' : 'none',
               }}>
                 <span style={{ fontSize: '20px' }}>{item.icon}</span>
@@ -1131,20 +1131,20 @@ export default function MyPage() {
                 backgroundColor: 'white', borderRadius: '16px', width: '100%', maxWidth: '400px',
                 maxHeight: '80vh', display: 'flex', flexDirection: 'column'
               }}>
-                <div style={{ padding: '10px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '11px 10px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <h3 className="mili-title" style={{ margin: 0 }}>{legalModal.title}</h3>
                   <button onClick={() => setLegalModal({ ...legalModal, show: false })} style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer' }}>✕</button>
                 </div>
-                <div className="mili-legal-text" style={{ padding: '10px', overflowY: 'auto', whiteSpace: 'pre-wrap', color: '#334155' }}>
+                <div className="mili-legal-text" style={{ padding: '11px 10px', overflowY: 'auto', whiteSpace: 'pre-wrap', color: '#334155' }}>
                   {legalModal.content}
                   {legalModal.title === '마케팅 정보 수신 동의' && (
-                    <div className="mili-meta" style={{ marginTop: '16px', padding: '6px', background: '#f8fafc', borderRadius: '8px', color: '#64748b' }}>
+                    <div className="mili-meta" style={{ marginTop: '16px', padding: '6.6px 6px', background: '#f8fafc', borderRadius: '8px', color: '#64748b' }}>
                       동의 상태: {profile?.marketing_agreed ? '동의함' : '동의하지 않음'}
                       {profile?.marketing_agreed_at && ` (${formatDate(new Date(profile.marketing_agreed_at))})`}
                     </div>
                   )}
                 </div>
-                <div style={{ padding: '8px', borderTop: '1px solid #f1f5f9' }}>
+                <div style={{ padding: '8.8px 8px', borderTop: '1px solid #f1f5f9' }}>
                   <button
                     onClick={() => setLegalModal({ ...legalModal, show: false })}
                     className="mili-button"
@@ -1193,7 +1193,7 @@ export default function MyPage() {
         className="mili-button"
         style={{
           width: '100%',
-          padding: '8px',
+          padding: '8.8px 8px',
           borderRadius: '16px',
           border: 'none',
           background: '#fff',
@@ -1236,7 +1236,7 @@ export default function MyPage() {
           padding: '12px',
         }} onClick={() => { if (!deleting) setShowWithdrawalModal(false) }}>
           <div style={{
-            background: '#fff', borderRadius: '24px', padding: '12px',
+            background: '#fff', borderRadius: '24px', padding: 'var(--dialog-padding)',
             width: '100%', maxWidth: '360px', position: 'relative'
           }} onClick={e => e.stopPropagation()}>
             {withdrawalStep === 1 ? (
@@ -1283,7 +1283,7 @@ export default function MyPage() {
                 </div>
                 <h3 className="mili-title" style={{ margin: '0 0 8px', textAlign: 'center' }}>잠깐! 다시 한번 확인해 주세요</h3>
                 <div style={{
-                  background: '#fff1f2', borderRadius: '16px', padding: '8px',
+                  background: '#fff1f2', borderRadius: '16px', padding: '8.8px 8px',
                   marginBottom: '20px', border: '1px solid #fee2e2'
                 }}>
                   <p className="mili-dialog-warning" style={{ margin: 0, color: '#e11d48', textAlign: 'center' }}>
