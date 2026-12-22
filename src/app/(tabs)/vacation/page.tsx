@@ -144,20 +144,18 @@ export default function VacationPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '22px' }}>🗓️</span>
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>휴가 관리</h2>
+            <h2 style={{ margin: 0 }}>휴가 관리</h2>
             {isShared && (
-              <span style={{ 
-                background: 'rgba(255,255,255,0.2)', 
+              <span className="mili-badge" style={{
+                background: 'rgba(255,255,255,0.2)',
                 padding: '2px 4px',
-                borderRadius: '8px', 
-                fontSize: '12px',
-                fontWeight: 700 
+                borderRadius: '8px'
               }}>연동됨</span>
             )}
           </div>
           {dischargeDate && (
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '12px', opacity: 0.8 }}>{isShared ? `${connectedSoldier?.nickname || '용사'}님 전역일` : '전역일'}</div>
+              <div className="mili-meta" style={{ opacity: 0.8 }}>{isShared ? `${connectedSoldier?.nickname || '용사'}님 전역일` : '전역일'}</div>
               <div style={{ fontSize: '15px', fontWeight: 800 }}>{dischargeDate} 08:00</div>
             </div>
           )}
@@ -166,21 +164,21 @@ export default function VacationPage() {
         {nextDDay ? (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
             <div>
-              <div style={{ fontSize: '12px', opacity: 0.8 }}>다음 휴가까지</div>
-              <div style={{ fontSize: '36px', fontWeight: 900, lineHeight: 1.1 }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
+              <div className="mili-meta" style={{ opacity: 0.8 }}>다음 휴가까지</div>
+              <div style={{ fontSize: '36px', fontWeight: 900, lineHeight: 1.21 }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
             </div>
             <div style={{
               padding: 'var(--subcard-padding)', borderRadius: '12px',
               background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', flex: 1,
             }}>
-              <div style={{ fontSize: '14px', fontWeight: 700 }}>{nextDDay.record.title}</div>
-              <div style={{ fontSize: '12px', opacity: 0.8, marginTop: '2px' }}>
+              <div className="mili-item">{nextDDay.record.title}</div>
+              <div className="mili-meta" style={{ opacity: 0.8, marginTop: '2px' }}>
                 {formatDate(nextDDay.record.startDate)} ~ {formatDate(nextDDay.record.endDate)} ({nextDDay.record.days}일)
               </div>
             </div>
           </div>
         ) : (
-          <div style={{ fontSize: '16px', opacity: 0.9 }}>
+          <div className="mili-copy" style={{ opacity: 0.9 }}>
             등록된 예정 휴가가 없습니다
           </div>
         )}
@@ -188,8 +186,8 @@ export default function VacationPage() {
         {/* 전체 진행 바 */}
         <div style={{ marginTop: '4px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
-            <span style={{ fontSize: '12px', opacity: 0.8 }}>사용 {totalUsed}일 · 예정 {totalPlanned}일 / 총 {totalBudget}일</span>
-            <span style={{ fontSize: '12px', opacity: 0.8 }}>가용 {totalRemaining}일</span>
+            <span className="mili-meta" style={{ opacity: 0.8 }}>사용 {totalUsed}일 · 예정 {totalPlanned}일 / 총 {totalBudget}일</span>
+            <span className="mili-meta" style={{ opacity: 0.8 }}>가용 {totalRemaining}일</span>
           </div>
           <div style={{ height: '8px', borderRadius: '4px', background: 'rgba(255,255,255,0.2)', overflow: 'hidden' }}>
             <div style={{
@@ -206,11 +204,10 @@ export default function VacationPage() {
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--card-gap)' }}>
-          <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>종류별 현황</h3>
+          <h3 style={{ margin: 0, color: '#0f172a' }}>종류별 현황</h3>
           {!isShared && (
-            <button onClick={() => { setDraft(budgets); setShowBudgetEdit(!showBudgetEdit) }} style={{
-              border: 'none', background: '#f1f5f9', padding: '3px 6px', borderRadius: '12px',
-              fontSize: '13px', fontWeight: 600, color: '#64748b', cursor: 'pointer',
+            <button onClick={() => { setDraft(budgets); setShowBudgetEdit(!showBudgetEdit) }} className="mili-minor" style={{
+              border: 'none', background: '#f1f5f9', padding: '3px 6px', borderRadius: '12px', color: '#64748b', cursor: 'pointer',
             }}>⚙️ 일수 설정</button>
           )}
         </div>
@@ -230,8 +227,8 @@ export default function VacationPage() {
                 <span style={{ fontSize: '18px', flexShrink: 0 }}>{t.emoji}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
-                    <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>{t.label}</span>
-                    <span style={{ fontSize: '13px', color: remaining > 0 ? t.color : '#ef4444', fontWeight: 700 }}>
+                    <span className="mili-item" style={{ color: '#0f172a' }}>{t.label}</span>
+                    <span className="mili-label" style={{ color: remaining > 0 ? t.color : '#ef4444' }}>
                       {remaining}일 남음
                     </span>
                   </div>
@@ -241,7 +238,7 @@ export default function VacationPage() {
                       width: `${pct}%`, transition: 'width 0.4s ease',
                     }} />
                   </div>
-                  <div style={{ fontSize: '11px', color: '#526075', marginTop: '2px' }}>
+                  <div className="mili-meta" style={{ color: '#526075', marginTop: '2px' }}>
                     {used}일 사용 · {planned[t.value]}일 예정 / 총 {total}일
                   </div>
                 </div>
@@ -256,30 +253,28 @@ export default function VacationPage() {
             marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '14px',
             background: '#f8fafc', border: '1px solid #e2e8f0',
           }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', marginBottom: '4px' }}>
+            <div className="mili-label" style={{ color: '#0f172a', marginBottom: '4px' }}>
               💡 각 휴가 종류의 총 일수를 설정하세요
             </div>
             <div className="mili-subcards">
               {VACATION_TYPES.map(t => (
                 <div key={t.value} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '15px', minWidth: '80px' }}>{t.emoji} {t.label}</span>
+                  <span className="mili-label" style={{ minWidth: '80px' }}>{t.emoji} {t.label}</span>
                   <input
                     type="number" min={0} max={99}
                     value={draft[t.value]}
                     onChange={e => setDraft({ ...draft, [t.value]: Math.max(0, Number(e.target.value)) })}
                     style={{
-                      flex: 1, padding: '4px 5px', borderRadius: '8px', border: '1px solid #e2e8f0',
-                      fontSize: '16px', fontWeight: 700, textAlign: 'center', outline: 'none',
+                      flex: 1, padding: '4px 5px', borderRadius: '8px', border: '1px solid #e2e8f0', textAlign: 'center', outline: 'none',
                     }}
                   />
-                  <span style={{ fontSize: '13px', color: '#526075' }}>일</span>
+                  <span className="mili-meta" style={{ color: '#526075' }}>일</span>
                 </div>
               ))}
             </div>
-            <button disabled={saving} onClick={handleBudgetSave} style={{
+            <button disabled={saving} onClick={handleBudgetSave} className="mili-button" style={{
               marginTop: '4px', width: '100%', padding: '5px', borderRadius: '10px',
-              border: 'none', background: '#10b981', color: '#fff',
-              fontSize: '15px', fontWeight: 700, cursor: 'pointer',
+              border: 'none', background: '#10b981', color: '#fff', cursor: 'pointer',
             }}>저장</button>
           </div>
         )}
@@ -287,11 +282,10 @@ export default function VacationPage() {
 
       {/* ── 휴가 등록 버튼 ── */}
       {!isShared && (
-        <button aria-expanded={showForm} onClick={() => setShowForm(!showForm)} style={{
+        <button aria-expanded={showForm} onClick={() => setShowForm(!showForm)} className="mili-button" style={{
           width: '100%', padding: 'var(--subcard-padding)', borderRadius: '14px', border: 'none',
           background: showForm ? '#f1f5f9' : 'linear-gradient(135deg, #059669, #10b981)',
-          color: showForm ? '#64748b' : '#fff',
-          fontSize: '16px', fontWeight: 700, cursor: 'pointer',
+          color: showForm ? '#64748b' : '#fff', cursor: 'pointer',
           boxShadow: showForm ? 'none' : '0 4px 12px rgba(16,185,129,0.3)',
           transition: 'all 0.3s',
         }}>
@@ -305,18 +299,17 @@ export default function VacationPage() {
           background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
           boxShadow: '0 4px 16px rgba(0,0,0,0.06)', border: '1px solid #e2e8f0',
         }}>
-          <h3 style={{ margin: '0 0 4px', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
+          <h3 style={{ margin: '0 0 4px', color: '#0f172a' }}>
             🗓️ 휴가 등록
           </h3>
 
           {/* 종류 선택 */}
           <div style={{ display: 'flex', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' }}>
             {VACATION_TYPES.map(t => (
-              <button key={t.value} onClick={() => setFormType(t.value)} style={{
+              <button key={t.value} onClick={() => setFormType(t.value)} className="mili-minor" style={{
                 padding: 'var(--subcard-padding)', borderRadius: '12px', border: 'none',
                 background: formType === t.value ? t.color : '#f1f5f9',
-                color: formType === t.value ? '#fff' : '#64748b',
-                fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
+                color: formType === t.value ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s',
               }}>{t.emoji} {t.label}</button>
             ))}
           </div>
@@ -325,29 +318,29 @@ export default function VacationPage() {
           <input value={formTitle} onChange={e => setFormTitle(e.target.value)}
             placeholder="제목 (예: 첫 정기휴가)" style={{
               width: '100%', padding: '5px 6px', borderRadius: '10px',
-              border: '1px solid #e2e8f0', fontSize: '16px', marginBottom: '4px',
+              border: '1px solid #e2e8f0', marginBottom: '4px',
               outline: 'none', boxSizing: 'border-box',
             }} />
 
           {/* 날짜 */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '4px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: '#526075', marginBottom: '4px', display: 'block' }}>시작일</label>
+              <label className="mili-label" style={{ color: '#526075', marginBottom: '4px', display: 'block' }}>시작일</label>
               <input type="date" value={formStart} onChange={e => setFormStart(e.target.value)} style={{
                 width: '100%', padding: '4px 5px', borderRadius: '10px',
-                border: '1px solid #e2e8f0', fontSize: '16px', outline: 'none', boxSizing: 'border-box',
+                border: '1px solid #e2e8f0', outline: 'none', boxSizing: 'border-box',
               }} />
             </div>
             <div>
-              <label style={{ fontSize: '12px', color: '#526075', marginBottom: '4px', display: 'block' }}>종료일</label>
+              <label className="mili-label" style={{ color: '#526075', marginBottom: '4px', display: 'block' }}>종료일</label>
               <input type="date" value={formEnd} onChange={e => setFormEnd(e.target.value)} style={{
                 width: '100%', padding: '4px 5px', borderRadius: '10px',
-                border: '1px solid #e2e8f0', fontSize: '16px', outline: 'none', boxSizing: 'border-box',
+                border: '1px solid #e2e8f0', outline: 'none', boxSizing: 'border-box',
               }} />
             </div>
           </div>
           {formStart && formEnd && (
-            <div style={{ fontSize: '14px', color: '#10b981', fontWeight: 700, marginBottom: '4px' }}>
+            <div className="mili-label" style={{ color: '#10b981', marginBottom: '4px' }}>
               📅 총 {daysBetweenInclusive(formStart, formEnd)}일
             </div>
           )}
@@ -356,16 +349,15 @@ export default function VacationPage() {
           <input value={formMemo} onChange={e => setFormMemo(e.target.value)}
             placeholder="메모 (선택)" style={{
               width: '100%', padding: '5px 6px', borderRadius: '10px',
-              border: '1px solid #e2e8f0', fontSize: '16px', marginBottom: '4px',
+              border: '1px solid #e2e8f0', marginBottom: '4px',
               outline: 'none', boxSizing: 'border-box',
             }} />
 
           {invalid && <p role="alert">{invalid}</p>}
-          <button onClick={handleAdd} disabled={!!invalid || !formStart || !formEnd || saving} style={{
+          <button onClick={handleAdd} disabled={!!invalid || !formStart || !formEnd || saving} className="mili-button" style={{
             width: '100%', padding: '6px', borderRadius: '12px', border: 'none',
             background: formStart && formEnd && !saving ? '#10b981' : '#e2e8f0',
-            color: formStart && formEnd && !saving ? '#fff' : '#9ca3af',
-            fontSize: '16px', fontWeight: 700, cursor: formStart && formEnd && !saving ? 'pointer' : 'default',
+            color: formStart && formEnd && !saving ? '#fff' : '#9ca3af', cursor: formStart && formEnd && !saving ? 'pointer' : 'default',
             transition: 'all 0.2s',
           }}>{saving ? '저장 중...' : '등록하기'}</button>
         </div>
@@ -385,8 +377,7 @@ export default function VacationPage() {
             <button key={tab.key} aria-pressed={activeTab === tab.key} onClick={() => setActiveTab(tab.key)} style={{
               flex: 1, padding: '4px', borderRadius: '8px', border: 'none',
               background: activeTab === tab.key ? '#fff' : 'transparent',
-              color: activeTab === tab.key ? '#0f172a' : '#9ca3af',
-              fontSize: '14px', fontWeight: 700, cursor: 'pointer',
+              color: activeTab === tab.key ? '#0f172a' : '#9ca3af', cursor: 'pointer',
               boxShadow: activeTab === tab.key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
               transition: 'all 0.2s',
             }}>{tab.label}</button>
@@ -395,9 +386,9 @@ export default function VacationPage() {
 
         {/* 목록 */}
         {(activeTab === 'upcoming' ? upcomingRecords : pastRecords).length === 0 ? (
-          <div style={{
+          <div className="mili-copy" style={{
             textAlign: 'center', padding: 'var(--card-padding)', borderRadius: '12px', background: '#f8fafc',
-            color: '#526075', fontSize: '15px',
+            color: '#526075',
           }}>
             {activeTab === 'upcoming' ? isShared ? '예정된 휴가가 없습니다' : '예정된 휴가가 없습니다. 위의 휴가 등록하기를 눌러 주세요.' : '아직 사용한 휴가가 없습니다'}
           </div>
@@ -422,18 +413,18 @@ export default function VacationPage() {
                   }}>{typeInfo.emoji}</div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>{r.title}</span>
+                      <span className="mili-item" style={{ color: '#0f172a' }}>{r.title}</span>
                       {isOngoing && (
-                        <span style={{
-                          fontSize: '11px', fontWeight: 700, padding: '2px 4px', borderRadius: '6px',
+                        <span className="mili-badge" style={{
+                          padding: '2px 4px', borderRadius: '6px',
                           background: typeInfo.color, color: '#fff',
                         }}>진행중</span>
                       )}
                     </div>
-                    <div style={{ fontSize: '13px', color: '#64748b', marginTop: '2px' }}>
+                    <div className="mili-meta" style={{ color: '#64748b', marginTop: '2px' }}>
                       {formatDate(r.startDate)} ~ {formatDate(r.endDate)} · {r.days}일
                     </div>
-                    {r.memo && <div style={{ fontSize: '12px', color: '#526075', marginTop: '1px' }}>{r.memo}</div>}
+                    {r.memo && <div className="mili-meta" style={{ color: '#526075', marginTop: '1px' }}>{r.memo}</div>}
                   </div>
                   {!isShared && (
                     <button aria-label={r.title + ' 삭제'} onClick={() => handleDelete(r.id)} style={{

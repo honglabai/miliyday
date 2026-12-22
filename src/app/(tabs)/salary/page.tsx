@@ -116,17 +116,17 @@ export default function SalaryPage() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
           <span style={{ fontSize: '22px' }}>💰</span>
-          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>월급 현황 · {branchInfo.label} · 2026년 기준</h2>
+          <h2 style={{ margin: 0 }}>월급 현황 · {branchInfo.label} · 2026년 기준</h2>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '4px' }}>
-          <span style={{
-            fontSize: '13px', fontWeight: 700, padding: '3px 5px', borderRadius: '20px',
+          <span className="mili-badge" style={{
+            padding: '3px 5px', borderRadius: '20px',
             background: 'rgba(255,255,255,0.12)', color: '#fde68a',
           }}>
             {RANK_LABELS[rankLevel]}
           </span>
-          <span style={{ fontSize: '28px', fontWeight: 900, letterSpacing: '-1px' }}>
+          <span className="mili-amount" style={{ letterSpacing: '-1px' }}>
             {formatWonFull(currentSalary)}
           </span>
         </div>
@@ -138,8 +138,8 @@ export default function SalaryPage() {
             padding: 'var(--subcard-padding)', borderRadius: '12px',
             background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(8px)',
           }}>
-            <div style={{ fontSize: '12px', opacity: 0.7 }}>복무기간 총 월급</div>
-            <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '2px' }}>
+            <div className="mili-meta" style={{ opacity: 0.7 }}>복무기간 총 월급</div>
+            <div className="mili-value" style={{ marginTop: '2px' }}>
               {formatWon(totalSalary)}원
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function SalaryPage() {
             padding: 'var(--subcard-padding)', borderRadius: '12px',
             background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(8px)',
           }}>
-            <div style={{ fontSize: '12px', opacity: 0.7 }}>
+            <div className="mili-meta" style={{ opacity: 0.7 }}>
               {dischargeDate ? '전역일' : '복무 기간'}
             </div>
             <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '2px' }}>
@@ -163,7 +163,7 @@ export default function SalaryPage() {
             background: 'rgba(255,255,255,0.1)', display: 'flex',
             alignItems: 'center', justifyContent: 'space-between',
           }}>
-            <span style={{ fontSize: '13px', opacity: 0.8 }}>
+            <span className="mili-meta" style={{ opacity: 0.8 }}>
               🎖️ {nextPromotion.label} 진급까지
             </span>
             <span style={{ fontSize: '15px', fontWeight: 800 }}>
@@ -181,8 +181,8 @@ export default function SalaryPage() {
               border: r === rankLevel ? '1.5px solid rgba(251,191,36,0.4)' : '1px solid rgba(255,255,255,0.06)',
               transition: 'all 0.3s',
             }}>
-              <div style={{ fontSize: '11px', opacity: 0.7, marginBottom: '2px' }}>{RANK_LABELS[r]}</div>
-              <div style={{ fontSize: '13px', fontWeight: 800 }}>{(SALARY_BY_RANK[r] / 10000).toFixed(0)}만</div>
+              <div className="mili-axis" style={{ opacity: 0.7, marginBottom: '2px' }}>{RANK_LABELS[r]}</div>
+              <div className="mili-cell">{(SALARY_BY_RANK[r] / 10000).toFixed(0)}만</div>
             </div>
           ))}
         </div>
@@ -193,14 +193,14 @@ export default function SalaryPage() {
         background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
-        <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <h3 style={{ margin: '0 0 var(--card-gap)', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
           📅 월급 캘린더
         </h3>
 
         {monthlyEntries.length === 0 ? (
-          <div style={{
+          <div className="mili-copy" style={{
             textAlign: 'center', padding: 'var(--card-padding)', borderRadius: '12px', background: '#f8fafc',
-            color: '#526075', fontSize: '15px',
+            color: '#526075',
           }}>마이페이지에서 입대일을 입력하면 월급 캘린더가 표시됩니다</div>
         ) : (
           <div ref={timelineRef} className="salary-calendar" aria-label="월별 급여" tabIndex={0}>
@@ -220,27 +220,25 @@ export default function SalaryPage() {
                   position: 'relative',
                 }}>
                   {isPromoMonth && (
-                    <div style={{
-                      position: 'absolute', top: '-12px', left: '50%', transform: 'translateX(-50%)',
-                      fontSize: '12px', background: RANK_COLORS[e.rank],
-                      color: '#fff', padding: '1px 4px', borderRadius: '8px', fontWeight: 700,
+                    <div className="mili-badge" style={{
+                      position: 'absolute', top: '-12px', left: '50%', transform: 'translateX(-50%)', background: RANK_COLORS[e.rank],
+                      color: '#fff', padding: '1px 4px', borderRadius: '8px',
                       whiteSpace: 'nowrap',
                     }}>🎉 진급</div>
                   )}
-                  <div style={{ fontSize: '11px', color: '#526075', margin: '2px 0' }}>
+                  <div className="mili-axis" style={{ color: '#526075', margin: '2px 0' }}>
                     {e.label}
                   </div>
                   <div style={{
                     width: '8px', height: '8px', borderRadius: '50%', margin: '0 auto 2px',
                     background: RANK_COLORS[e.rank],
                   }} />
-                  <div style={{
-                    fontSize: '12px', fontWeight: 700,
+                  <div className="mili-cell" style={{
                     color: isCurrent ? RANK_COLORS[e.rank] : '#334155',
                   }}>
                     {(e.salary / 10000)}만
                   </div>
-                  <div style={{ fontSize: '10px', color: '#526075', marginTop: '1px' }}>
+                  <div className="mili-axis" style={{ color: '#526075', marginTop: '1px' }}>
                     {RANK_LABELS[e.rank]}
                   </div>
                 </div>
@@ -255,18 +253,18 @@ export default function SalaryPage() {
         background: '#fff', borderRadius: '20px', padding: 'var(--card-padding)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
-        <h3 style={{ margin: '0 0 4px', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <h3 style={{ margin: '0 0 4px', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
           🏦 장병내일준비적금 시뮬레이터
         </h3>
-        <p style={{ margin: '0 0 4px', fontSize: '13px', color: '#64748b', wordBreak: 'keep-all', textWrap: 'balance' }}>
+        <p className="mili-meta" style={{ margin: '0 0 4px', color: '#64748b', wordBreak: 'keep-all', textWrap: 'balance' }}>
           전 기간 납입 가정 · 본인 원금 연 5% 단리 · 비과세 · 정부 100% 매칭
         </p>
 
         {/* 슬라이더 */}
         <div style={{ marginBottom: '4px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' }}>
-            <span style={{ fontSize: '14px', color: '#526075' }}>월 납입액</span>
-            <span style={{ fontSize: '22px', fontWeight: 900, color: '#0f172a' }}>
+            <span className="mili-label" style={{ color: '#526075' }}>월 납입액</span>
+            <span className="mili-total" style={{ color: '#0f172a' }}>
               {(monthlyDeposit / 10000).toFixed(0)}만원
             </span>
           </div>
@@ -284,8 +282,8 @@ export default function SalaryPage() {
             }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
-            <span style={{ fontSize: '11px', color: '#526075' }}>5만원</span>
-            <span style={{ fontSize: '11px', color: '#526075' }}>55만원</span>
+            <span className="mili-axis" style={{ color: '#526075' }}>5만원</span>
+            <span className="mili-axis" style={{ color: '#526075' }}>55만원</span>
           </div>
         </div>
 
@@ -334,11 +332,11 @@ export default function SalaryPage() {
                 display: 'flex', flexWrap: 'wrap', gap: '2px 4px', alignItems: 'center', justifyContent: 'space-between',
                 padding: 'var(--subcard-padding)', borderRadius: '10px', background: '#f8fafc',
               }}>
-                <span style={{ fontSize: '13px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px', wordBreak: 'keep-all' }}>
+                <span className="mili-meta" style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px', wordBreak: 'keep-all' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: item.color, display: 'inline-block' }} />
                   {item.label}
                 </span>
-                <span style={{ fontSize: '14px', fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                <span className="mili-item" style={{ color: '#0f172a', whiteSpace: 'nowrap' }}>
                   {formatWonFull(item.value)}
                 </span>
               </div>
@@ -354,13 +352,13 @@ export default function SalaryPage() {
         }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ flex: '1 1 140px' }}>
-              <div style={{ fontSize: '13px', color: '#64748b' }}>월 {(monthlyDeposit / 10000).toFixed(0)}만원 × {totalServiceMonths}개월 납입 시</div>
-              <div style={{ fontSize: '12px', color: '#526075', marginTop: '2px' }}>
+              <div className="mili-meta" style={{ color: '#64748b' }}>월 {(monthlyDeposit / 10000).toFixed(0)}만원 × {totalServiceMonths}개월 납입 시</div>
+              <div className="mili-meta" style={{ color: '#526075', marginTop: '2px' }}>
                 정부 매칭 100% + 연 5% 이자 포함
               </div>
             </div>
             <div style={{ textAlign: 'right', marginLeft: 'auto', whiteSpace: 'nowrap' }}>
-              <div style={{ fontSize: '22px', fontWeight: 900, color: '#6366f1' }}>
+              <div className="mili-total" style={{ color: '#6366f1' }}>
                 {formatWonFull(savingsResult.totalAmount)}
               </div>
             </div>
@@ -368,10 +366,9 @@ export default function SalaryPage() {
         </div>
 
         {/* 안내 */}
-        <div style={{
+        <div className="mili-meta mili-note" style={{
           marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '10px',
-          background: '#fffbeb', border: '1px solid #fef3c7',
-          fontSize: '12px', color: '#92400e', lineHeight: 'var(--body-leading)',
+          background: '#fffbeb', border: '1px solid #fef3c7', color: '#92400e',
         }}>
           실제 이자와 지원금은 가입 은행의 금리, 납입일, 만기 및 지원 요건에 따라 달라집니다.
         </div>

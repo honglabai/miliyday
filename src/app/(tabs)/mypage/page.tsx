@@ -471,11 +471,10 @@ export default function MyPage() {
           <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
           <div style={{ flex: 1, minWidth: 0, paddingRight: '44px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px' }}>
-              <div style={{ fontSize: '20px', fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere' }}>
+              <div className="mili-title" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                 {displayName || '이름을 입력하세요'}
               </div>
-              <span style={{
-                fontSize: '12px', fontWeight: 700,
+              <span className="mili-badge" style={{
                 padding: '2px 4px', borderRadius: '8px',
                 background: 'rgba(255,255,255,0.2)', color: '#fff', flexShrink: 0, whiteSpace: 'nowrap',
               }}>
@@ -483,9 +482,9 @@ export default function MyPage() {
               </span>
             </div>
             {nickname && name && nickname !== name && (
-              <div style={{ fontSize: '13px', opacity: 0.7 }}>{name}</div>
+              <div className="mili-meta" style={{ opacity: 0.7 }}>{name}</div>
             )}
-            <div style={{ fontSize: '15px', opacity: 0.85, marginTop: '2px' }}>
+            <div className="mili-copy" style={{ opacity: 0.85, marginTop: '2px' }}>
               {isSoldier ? `${currentBranch.label} · ${currentRank.label}` : (profile?.relationship || '지인')}
             </div>
           </div>
@@ -497,8 +496,8 @@ export default function MyPage() {
               padding: 'var(--subcard-padding)', borderRadius: '12px',
               background: 'rgba(255,255,255,0.15)',
             }}>
-              <div style={{ fontSize: '12px', opacity: 0.7 }}>입대일</div>
-              <div style={{ fontSize: '16px', fontWeight: 700, marginTop: '2px' }}>
+              <div className="mili-meta" style={{ opacity: 0.7 }}>입대일</div>
+              <div className="mili-item" style={{ marginTop: '2px' }}>
                 {enlistDate || '미입력'}
               </div>
             </div>
@@ -506,8 +505,8 @@ export default function MyPage() {
               padding: 'var(--subcard-padding)', borderRadius: '12px',
               background: 'rgba(255,255,255,0.15)',
             }}>
-              <div style={{ fontSize: '12px', opacity: 0.7 }}>복무기간</div>
-              <div style={{ fontSize: '16px', fontWeight: 700, marginTop: '2px' }}>
+              <div className="mili-meta" style={{ opacity: 0.7 }}>복무기간</div>
+              <div className="mili-item" style={{ marginTop: '2px' }}>
                 {SERVICE_MONTHS[branch]}개월
               </div>
             </div>
@@ -519,29 +518,29 @@ export default function MyPage() {
             display: 'flex', alignItems: 'center', justifyContent: 'space-between'
           }}>
             <div>
-              <div style={{ fontSize: '12px', opacity: 0.7 }}>연동된 용사</div>
-              <div style={{ fontSize: '16px', fontWeight: 700 }}>
+              <div className="mili-meta" style={{ opacity: 0.7 }}>연동된 용사</div>
+              <div className="mili-item">
                 {connectedSoldier.nickname || connectedSoldier.display_name}
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '12px', opacity: 0.7 }}>군종/계급</div>
-                <div style={{ fontSize: '14px', fontWeight: 700 }}>
+                <div className="mili-meta" style={{ opacity: 0.7 }}>군종/계급</div>
+                <div className="mili-item">
                   {BRANCHES.find(b => b.value === connectedSoldier.branch)?.label} · {RANK_LABELS[connectedRank]}
                 </div>
               </div>
-              <button onClick={handleDisconnect} style={{
+              <button onClick={handleDisconnect} className="mili-minor" style={{
                 border: 'none', background: 'rgba(255,255,255,0.2)',
-                color: '#fff', fontSize: '12px', fontWeight: 700,
+                color: '#fff',
                 padding: '3px 4px', borderRadius: '8px', cursor: 'pointer',
               }}>해제</button>
             </div>
           </div>
         ) : (
-          <div style={{
+          <div className="mili-copy" style={{
             padding: 'var(--subcard-padding)', borderRadius: '12px',
-            background: 'rgba(255,255,255,0.1)', fontSize: '14px', textAlign: 'center'
+            background: 'rgba(255,255,255,0.1)', textAlign: 'center'
           }}>
             연동된 용사가 없습니다. 용사 닉네임으로 연동을 신청하세요.
           </div>
@@ -551,7 +550,7 @@ export default function MyPage() {
       {/* ── 내 정보 수정 모달 ── */}
       {showInfoEdit && (
         <div style={{
-          position: 'fixed', lineHeight: 1.5, top: 0, left: 0, right: 0, bottom: 0, zIndex: 100,
+          position: 'fixed', lineHeight: 'var(--dialog-leading)', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100,
           background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: '10px',
         }}>
@@ -559,21 +558,21 @@ export default function MyPage() {
             background: '#fff', borderRadius: '24px', width: '100%', maxWidth: '400px',
             padding: '12px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
           }}>
-            <h3 style={{ margin: '0 0 20px', fontSize: '20px', fontWeight: 800, color: '#0f172a' }}>내 정보 수정</h3>
+            <h3 className="mili-title" style={{ margin: '0 0 20px', color: '#0f172a' }}>내 정보 수정</h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ fontSize: '14px', fontWeight: 700, color: '#64748b', marginBottom: '6px', display: 'block' }}>이름</label>
+                <label className="mili-label" style={{ color: '#64748b', marginBottom: '6px', display: 'block' }}>이름</label>
                 <input
                   type="text" value={editName} onChange={e => setEditName(e.target.value)}
-                  style={{ width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '16px', outline: 'none' }}
+                  style={{ width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', outline: 'none' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '14px', fontWeight: 700, color: '#64748b', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <label className="mili-label" style={{ color: '#64748b', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   닉네임
-                  {!canEditNickname && <span style={{ fontSize: '12px', color: '#ef4444', fontWeight: 600 }}>({daysUntilNicknameEdit}일 후 변경 가능)</span>}
+                  {!canEditNickname && <span className="mili-meta" style={{ color: '#ef4444' }}>({daysUntilNicknameEdit}일 후 변경 가능)</span>}
                 </label>
                 <input
                   type="text" value={editNickname}
@@ -581,26 +580,26 @@ export default function MyPage() {
                   disabled={!canEditNickname}
                   placeholder="닉네임을 입력하세요"
                   style={{
-                    width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0',
-                    fontSize: '16px', outline: 'none',
+                    width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', outline: 'none',
                     opacity: canEditNickname ? 1 : 0.5,
                     background: canEditNickname ? '#fff' : '#f8fafc',
                   }}
                 />
-                <div style={{ fontSize: '12px', color: '#526075', marginTop: '4px' }}>닉네임은 30일에 1번만 변경할 수 있습니다</div>
+                <div className="mili-meta" style={{ color: '#526075', marginTop: '4px' }}>닉네임은 30일에 1번만 변경할 수 있습니다</div>
               </div>
 
               {isSoldier && (
                 <>
                   <div>
-                    <label style={{ fontSize: '14px', fontWeight: 700, color: '#64748b', marginBottom: '6px', display: 'block' }}>병종</label>
+                    <label className="mili-label" style={{ color: '#64748b', marginBottom: '6px', display: 'block' }}>병종</label>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
                       {BRANCHES.map(b => (
                         <button
                           key={b.value}
                           onClick={() => setEditBranch(b.value as Branch)}
+                          className="mili-minor"
                           style={{
-                            padding: '5px', borderRadius: '10px', fontSize: '15px', fontWeight: 600,
+                            padding: '5px', borderRadius: '10px',
                             border: `2px solid ${editBranch === b.value ? accentColor : '#f1f5f9'}`,
                             background: editBranch === b.value ? `${accentColor}10` : '#fff',
                             color: editBranch === b.value ? accentColor : '#64748b',
@@ -614,10 +613,10 @@ export default function MyPage() {
                   </div>
 
                   <div>
-                    <label style={{ fontSize: '14px', fontWeight: 700, color: '#64748b', marginBottom: '6px', display: 'block' }}>입대일</label>
+                    <label className="mili-label" style={{ color: '#64748b', marginBottom: '6px', display: 'block' }}>입대일</label>
                     <input
                       type="date" value={editEnlistDate} onChange={e => setEditEnlistDate(e.target.value)}
-                      style={{ width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '16px', outline: 'none', colorScheme: 'light' }}
+                      style={{ width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0', outline: 'none', colorScheme: 'light' }}
                     />
                   </div>
                 </>
@@ -627,13 +626,15 @@ export default function MyPage() {
             <div style={{ display: 'flex', gap: '10px', marginTop: '24px' }}>
               <button
                 onClick={() => setShowInfoEdit(false)}
-                style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: '#f1f5f9', color: '#64748b', fontSize: '16px', fontWeight: 700, cursor: 'pointer' }}
+                className="mili-button"
+                style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: '#f1f5f9', color: '#64748b', cursor: 'pointer' }}
               >
                 취소
               </button>
               <button
                 onClick={handleSaveInfo}
-                style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: accentColor, color: '#fff', fontSize: '16px', fontWeight: 700, cursor: 'pointer' }}
+                className="mili-button"
+                style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: accentColor, color: '#fff', cursor: 'pointer' }}
               >
                 저장하기
               </button>
@@ -649,10 +650,9 @@ export default function MyPage() {
           boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>내 진급 상황</h3>
-            <button onClick={() => setShowRankEdit(!showRankEdit)} style={{
-              border: 'none', background: showRankEdit ? '#f1f5f9' : 'transparent',
-              fontSize: '13px', color: '#526075', cursor: 'pointer',
+            <h3 style={{ margin: 0, color: '#0f172a' }}>내 진급 상황</h3>
+            <button onClick={() => setShowRankEdit(!showRankEdit)} className="mili-minor" style={{
+              border: 'none', background: showRankEdit ? '#f1f5f9' : 'transparent', color: '#526075', cursor: 'pointer',
               padding: '3px 4px', borderRadius: '8px',
             }}>
               {showRankEdit ? '닫기' : '✏️ 수동 조정'}
@@ -668,10 +668,10 @@ export default function MyPage() {
           }}>
             <RankIcon level={activeRank as RankLevel} branch={branch} size={36} />
             <div>
-              <div style={{ fontSize: '18px', fontWeight: 800, color: accentColor }}>
+              <div className="mili-value" style={{ color: accentColor }}>
                 {RANK_LABELS[activeRank as RankLevel]}
               </div>
-              <div style={{ fontSize: '13px', color: '#526075' }}>
+              <div className="mili-meta" style={{ color: '#526075' }}>
                 {enlistDate && autoRank !== rankOverride && rankOverride != null
                   ? `기본 진급: ${RANK_LABELS[autoRank as RankLevel]} → 수동 설정됨`
                   : `${currentBranch.label} 기본 진급 기준`
@@ -693,8 +693,8 @@ export default function MyPage() {
                     background: isCurrent ? `${accentColor}10` : '#f8fafc',
                     border: isCurrent ? `1.5px solid ${accentColor}30` : '1.5px solid transparent',
                   }}>
-                    <div style={{ fontSize: '12px', fontWeight: 600, color: isCurrent ? accentColor : '#6b7280' }}>{r.label}</div>
-                    <div style={{ fontSize: '11px', color: '#526075', marginTop: '2px' }}>{d.toISOString().slice(0,10).replaceAll('-', '.')}</div>
+                    <div className="mili-badge" style={{ color: isCurrent ? accentColor : '#6b7280' }}>{r.label}</div>
+                    <div className="mili-axis" style={{ color: '#526075', marginTop: '2px' }}>{d.toISOString().slice(0,10).replaceAll('-', '.')}</div>
                   </div>
                 )
               })}
@@ -707,7 +707,7 @@ export default function MyPage() {
               padding: 'var(--subcard-padding)', borderRadius: '12px', background: '#f8fafc',
               border: '1px dashed #d1d5db',
             }}>
-              <div style={{ fontSize: '13px', color: '#526075', marginBottom: '4px' }}>
+              <div className="mili-meta" style={{ color: '#526075', marginBottom: '4px' }}>
                 조기진급/진급누락 시 수동으로 변경하세요
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
@@ -727,15 +727,15 @@ export default function MyPage() {
                       background: isActive ? `${accentColor}10` : '#fff', color: '#0f172a',
                     }}>
                       <RankIcon level={r.value as RankLevel} branch={branch} size={24} />
-                      <span style={{ fontSize: '12px', fontWeight: 600 }}>{r.label}</span>
+                      <span className="mili-badge">{r.label}</span>
                     </button>
                   )
                 })}
               </div>
               {rankOverride != null && (
-                <button onClick={() => handleRankOverride(null)} style={{
+                <button onClick={() => handleRankOverride(null)} className="mili-minor" style={{
                   marginTop: '4px', width: '100%', padding: '4px', border: 'none',
-                  background: 'transparent', fontSize: '13px', color: '#526075',
+                  background: 'transparent', color: '#526075',
                   cursor: 'pointer',
                 }}>기본 진급으로 되돌리기</button>
               )}
@@ -746,9 +746,9 @@ export default function MyPage() {
 
       {/* 탭 네비게이션 */}
       <div style={{ display: 'flex', gap: '8px', padding: '0 4px' }}>
-        <button aria-pressed={activeTab === 'info'} onClick={() => setActiveTab('info')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', fontSize: '16px', fontWeight: 700, background: activeTab === 'info' ? '#0f172a' : '#f8fafc', color: activeTab === 'info' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>내 정보</button>
-        <button aria-pressed={activeTab === 'myPosts'} onClick={() => setActiveTab('myPosts')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', fontSize: '16px', fontWeight: 700, background: activeTab === 'myPosts' ? '#0f172a' : '#f8fafc', color: activeTab === 'myPosts' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>내 작성글</button>
-        <button aria-pressed={activeTab === 'bookmarks'} onClick={() => setActiveTab('bookmarks')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', fontSize: '16px', fontWeight: 700, background: activeTab === 'bookmarks' ? '#0f172a' : '#f8fafc', color: activeTab === 'bookmarks' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>찜한 글</button>
+        <button aria-pressed={activeTab === 'info'} onClick={() => setActiveTab('info')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', background: activeTab === 'info' ? '#0f172a' : '#f8fafc', color: activeTab === 'info' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>내 정보</button>
+        <button aria-pressed={activeTab === 'myPosts'} onClick={() => setActiveTab('myPosts')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', background: activeTab === 'myPosts' ? '#0f172a' : '#f8fafc', color: activeTab === 'myPosts' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>내 작성글</button>
+        <button aria-pressed={activeTab === 'bookmarks'} onClick={() => setActiveTab('bookmarks')} style={{ flex: 1, padding: '6px', borderRadius: '14px', border: 'none', background: activeTab === 'bookmarks' ? '#0f172a' : '#f8fafc', color: activeTab === 'bookmarks' ? '#fff' : '#64748b', cursor: 'pointer', transition: 'all 0.2s' }}>찜한 글</button>
       </div>
 
       {activeTab === 'info' && (
@@ -759,10 +759,10 @@ export default function MyPage() {
               background: '#fff', borderRadius: '16px', padding: 'var(--card-padding)',
               boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
             }}>
-              <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ margin: '0 0 var(--card-gap)', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 📬 연동 관리
                 {receivedRequests.length > 0 && (
-                  <span style={{ background: '#ef4444', color: '#fff', fontSize: '13px', fontWeight: 800, padding: '2px 4px', borderRadius: '10px' }}>
+                  <span className="mili-badge" style={{ background: '#ef4444', color: '#fff', padding: '2px 4px', borderRadius: '10px' }}>
                     {receivedRequests.length}건
                   </span>
                 )}
@@ -771,7 +771,7 @@ export default function MyPage() {
               {/* 받은 신청 */}
               {receivedRequests.length > 0 ? (
                 <div className="mili-subcards">
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b' }}>📥 받은 연동 신청</div>
+                  <div className="mili-label" style={{ color: '#64748b' }}>📥 받은 연동 신청</div>
                   {receivedRequests.map(req => (
                     <div key={req.id} style={{
                       padding: 'var(--subcard-padding)', borderRadius: '14px', background: '#fef2f2',
@@ -792,34 +792,34 @@ export default function MyPage() {
                           )}
                         </div>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+                          <div className="mili-item" style={{ color: '#0f172a' }}>
                             {req.requester?.nickname || req.requester?.display_name || '사용자'}
                           </div>
-                          <div style={{ fontSize: '13px', color: '#64748b' }}>
+                          <div className="mili-meta" style={{ color: '#64748b' }}>
                             {req.requester?.relationship || (req.requester?.user_type === 'girlfriend' ? '여자친구' : req.requester?.user_type === 'family' ? '가족' : '친구')}
                           </div>
                         </div>
                       </div>
                       {req.message && (
-                        <div style={{ fontSize: '14px', color: '#475569', marginBottom: '4px', padding: '4px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px' }}>
+                        <div className="mili-copy" style={{ color: '#475569', marginBottom: '4px', padding: '4px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px' }}>
                           &quot;{req.message}&quot;
                         </div>
                       )}
                       <div style={{ display: 'flex', gap: '8px' }}>
-                        <button onClick={() => handleAcceptRequest(req.id)} style={{
+                        <button onClick={() => handleAcceptRequest(req.id)} className="mili-button" style={{
                           flex: 1, padding: '5px', borderRadius: '10px', border: 'none',
-                          background: accentColor, color: '#fff', fontSize: '15px', fontWeight: 700, cursor: 'pointer',
+                          background: accentColor, color: '#fff', cursor: 'pointer',
                         }}>✅ 수락</button>
-                        <button onClick={() => handleRejectRequest(req.id)} style={{
+                        <button onClick={() => handleRejectRequest(req.id)} className="mili-button" style={{
                           flex: 1, padding: '5px', borderRadius: '10px', border: 'none',
-                          background: '#f1f5f9', color: '#64748b', fontSize: '15px', fontWeight: 700, cursor: 'pointer',
+                          background: '#f1f5f9', color: '#64748b', cursor: 'pointer',
                         }}>거절</button>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: 'var(--subcard-padding)', background: '#f8fafc', borderRadius: '12px' }}>
+                <div className="mili-copy" style={{ color: '#526075', textAlign: 'center', padding: 'var(--subcard-padding)', background: '#f8fafc', borderRadius: '12px' }}>
                   받은 연동 신청이 없습니다
                 </div>
               )}
@@ -827,7 +827,7 @@ export default function MyPage() {
               {/* 연동된 지인 */}
               {connectedUsers.length > 0 && (
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>🔗 연동된 지인</div>
+                  <div className="mili-label" style={{ color: '#64748b', marginBottom: '4px' }}>🔗 연동된 지인</div>
                   <div className="mili-subcards">
                     {connectedUsers.map(u => (
                       <div key={u.id} style={{
@@ -848,10 +848,10 @@ export default function MyPage() {
                           )}
                         </div>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>{u.nickname || u.display_name}</div>
-                          <div style={{ fontSize: '13px', color: '#64748b' }}>{u.relationship || (u.user_type === 'girlfriend' ? '여자친구' : u.user_type === 'family' ? '가족' : '친구')}</div>
+                          <div className="mili-item" style={{ color: '#0f172a' }}>{u.nickname || u.display_name}</div>
+                          <div className="mili-meta" style={{ color: '#64748b' }}>{u.relationship || (u.user_type === 'girlfriend' ? '여자친구' : u.user_type === 'family' ? '가족' : '친구')}</div>
                         </div>
-                        <span style={{ fontSize: '12px', color: '#10b981', fontWeight: 700 }}>연동중</span>
+                        <span className="mili-badge" style={{ color: '#10b981' }}>연동중</span>
                       </div>
                     ))}
                   </div>
@@ -866,7 +866,7 @@ export default function MyPage() {
               background: '#fff', borderRadius: '16px', padding: 'var(--card-padding)',
               boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
             }}>
-              <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
+              <h3 style={{ margin: '0 0 var(--card-gap)', color: '#0f172a' }}>
                 <span id="connect">🔍 용사 연동하기</span>
               </h3>
 
@@ -880,19 +880,18 @@ export default function MyPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <RankIcon level={connectedRank} branch={connectedSoldier.branch as Branch} size={28} />
                       <div>
-                        <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+                        <div className="mili-item" style={{ color: '#0f172a' }}>
                           {connectedSoldier.nickname || connectedSoldier.display_name}
                         </div>
-                        <div style={{ fontSize: '13px', color: '#64748b' }}>
+                        <div className="mili-meta" style={{ color: '#64748b' }}>
                           {BRANCHES.find(b => b.value === connectedSoldier.branch)?.label} · {RANK_LABELS[connectedRank]}
                         </div>
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '12px', color: '#10b981', fontWeight: 700, background: '#dcfce7', padding: '3px 4px', borderRadius: '8px' }}>연동중</span>
-                      <button onClick={handleDisconnect} style={{
-                        border: '1px solid #e2e8f0', background: '#fff',
-                        fontSize: '12px', fontWeight: 700, color: '#ef4444',
+                      <span className="mili-badge" style={{ color: '#10b981', background: '#dcfce7', padding: '3px 4px', borderRadius: '8px' }}>연동중</span>
+                      <button onClick={handleDisconnect} className="mili-minor" style={{
+                        border: '1px solid #e2e8f0', background: '#fff', color: '#ef4444',
                         padding: '3px 4px', borderRadius: '8px', cursor: 'pointer',
                       }}>해제</button>
                     </div>
@@ -909,21 +908,21 @@ export default function MyPage() {
                       onKeyDown={e => e.key === 'Enter' && handleSearchSoldier()}
                       style={{
                         flex: 1, padding: '5px 7px', borderRadius: '12px',
-                        border: '1.5px solid #e5e7eb', fontSize: '16px', outline: 'none',
+                        border: '1.5px solid #e5e7eb', outline: 'none',
                         boxSizing: 'border-box',
                       }}
                     />
-                    <button onClick={handleSearchSoldier} disabled={searching || !searchNickname.trim()} style={{
+                    <button onClick={handleSearchSoldier} disabled={searching || !searchNickname.trim()} className="mili-button" style={{
                       padding: '5px 8px', borderRadius: '12px', border: 'none',
                       background: searching || !searchNickname.trim() ? '#e2e8f0' : accentColor,
-                      color: '#fff', fontSize: '15px', fontWeight: 700, cursor: 'pointer',
+                      color: '#fff', cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}>{searching ? '검색 중...' : '검색'}</button>
                   </div>
 
                   {/* 검색 결과 */}
                   {searchDone && searchResults.length === 0 && (
-                    <div style={{ fontSize: '15px', color: '#526075', textAlign: 'center', padding: 'var(--subcard-padding)', background: '#f8fafc', borderRadius: '12px', marginBottom: '4px' }}>
+                    <div className="mili-copy" style={{ color: '#526075', textAlign: 'center', padding: 'var(--subcard-padding)', background: '#f8fafc', borderRadius: '12px', marginBottom: '4px' }}>
                       검색 결과가 없습니다. 닉네임을 다시 확인해주세요.
                     </div>
                   )}
@@ -947,20 +946,21 @@ export default function MyPage() {
                             )}
                           </div>
                           <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+                            <div className="mili-item" style={{ color: '#0f172a' }}>
                               {soldier.nickname || soldier.display_name}
                             </div>
-                            <div style={{ fontSize: '13px', color: '#64748b' }}>
+                            <div className="mili-meta" style={{ color: '#64748b' }}>
                               {BRANCHES.find(b => b.value === soldier.branch)?.label} · {RANK_LABELS[soldier.rank_level as RankLevel]}
                             </div>
                           </div>
                           <button
                             onClick={() => handleSendRequest(soldier.id)}
                             disabled={sendingRequest}
+                            className="mili-button"
                             style={{
                               padding: '4px 7px', borderRadius: '10px', border: 'none',
                               background: sendingRequest ? '#e2e8f0' : '#3b82f6',
-                              color: '#fff', fontSize: '14px', fontWeight: 700, cursor: 'pointer',
+                              color: '#fff', cursor: 'pointer',
                             }}
                           >{sendingRequest ? '신청중...' : '연동 신청'}</button>
                         </div>
@@ -971,7 +971,7 @@ export default function MyPage() {
                   {/* 보낸 신청 내역 */}
                   {sentRequests.length > 0 && (
                     <div>
-                      <div style={{ fontSize: '14px', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>📤 보낸 신청</div>
+                      <div className="mili-label" style={{ color: '#64748b', marginBottom: '4px' }}>📤 보낸 신청</div>
                       <div className="mili-subcards">
                         {sentRequests.map(req => {
                           const statusMap: Record<string, { label: string, color: string, bg: string }> = {
@@ -987,12 +987,12 @@ export default function MyPage() {
                             }}>
                               <RankIcon level={(req.soldier?.rank_level || 1) as RankLevel} branch={(req.soldier?.branch || 'army') as Branch} size={22} />
                               <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
+                                <div className="mili-item" style={{ color: '#0f172a' }}>
                                   {req.soldier?.nickname || req.soldier?.display_name || '용사'}
                                 </div>
                               </div>
-                              <span style={{
-                                fontSize: '12px', fontWeight: 700, color: st.color,
+                              <span className="mili-badge" style={{
+                                color: st.color,
                                 background: st.bg, padding: '3px 4px', borderRadius: '8px',
                               }}>{st.label}</span>
                             </div>
@@ -1011,7 +1011,7 @@ export default function MyPage() {
             background: '#fff', borderRadius: '16px', padding: 'var(--card-padding)',
             boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
           }}>
-            <h3 style={{ margin: '0 0 var(--card-gap)', fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>
+            <h3 style={{ margin: '0 0 var(--card-gap)', color: '#0f172a' }}>
               💰 밀포인트 & 초대
             </h3>
 
@@ -1021,11 +1021,11 @@ export default function MyPage() {
               background: `linear-gradient(135deg, ${accentColor}, ${accentColor}cc)`,
               color: '#fff',
             }}>
-              <div style={{ fontSize: '13px', opacity: 0.8, marginBottom: '4px' }}>내 밀포인트</div>
-              <div style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+              <div className="mili-meta" style={{ opacity: 0.8, marginBottom: '4px' }}>내 밀포인트</div>
+              <div className="mili-amount" style={{ letterSpacing: '-0.02em' }}>
                 {myPoints === null ? '조회 불가' : myPoints.toLocaleString() + 'P'}
               </div>
-              <div style={{ fontSize: '12px', opacity: 0.7, marginTop: '4px' }}>
+              <div className="mili-meta" style={{ opacity: 0.7, marginTop: '4px' }}>
                 초대한 지인: {inviteCount}명
               </div>
             </div>
@@ -1035,18 +1035,17 @@ export default function MyPage() {
               padding: 'var(--subcard-padding)', borderRadius: '12px', background: '#f8fafc',
               border: '1px solid #e2e8f0', marginBottom: 'var(--card-gap)',
             }}>
-              <div style={{ fontSize: '13px', color: '#526075', marginBottom: '6px' }}>내 초대코드</div>
+              <div className="mili-meta" style={{ color: '#526075', marginBottom: '6px' }}>내 초대코드</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{
-                  flex: 1, fontSize: '22px', fontWeight: 800, color: accentColor,
+                <span className="mili-total" style={{
+                  flex: 1, color: accentColor,
                   letterSpacing: '0.1em',
                 }}>
                   {myInviteCode || '로딩...'}
                 </span>
-                <button onClick={handleCopyInviteCode} style={{
+                <button onClick={handleCopyInviteCode} className="mili-minor" style={{
                   padding: '4px 6px', borderRadius: '8px', border: 'none',
-                  background: codeCopied ? '#10b981' : '#0f172a', color: '#fff',
-                  fontSize: '13px', fontWeight: 700, cursor: 'pointer',
+                  background: codeCopied ? '#10b981' : '#0f172a', color: '#fff', cursor: 'pointer',
                   transition: 'all 0.2s',
                 }}>
                   {codeCopied ? '✓ 복사됨' : '복사'}
@@ -1055,15 +1054,15 @@ export default function MyPage() {
             </div>
 
             {/* 초대 링크 공유 */}
-            <button onClick={handleShareInvite} style={{
+            <button onClick={handleShareInvite} className="mili-button" style={{
               width: '100%', padding: '6px', borderRadius: '12px', border: 'none',
               background: 'linear-gradient(135deg, #10b981, #059669)',
-              color: '#fff', fontSize: '15px', fontWeight: 700, cursor: 'pointer',
+              color: '#fff', cursor: 'pointer',
               boxShadow: '0 4px 12px rgba(16,185,129,0.25)',
               display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '0 6px',
             }}>
               <span>📨 초대 링크 보내기</span>
-              <span style={{fontSize: '13px'}}>가입자 2,000P · 초대자 1,000P</span>
+              <span className="mili-meta">가입자 2,000P · 초대자 1,000P</span>
             </button>
           </div>
 
@@ -1079,8 +1078,8 @@ export default function MyPage() {
             }}>
               <span style={{ fontSize: '20px' }}>🔔</span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a' }}>혜택 및 광고 알림</div>
-                <div style={{ fontSize: '13px', color: '#526075' }}>이벤트성 마케팅 정보 수신</div>
+                <div className="mili-item" style={{ color: '#0f172a' }}>혜택 및 광고 알림</div>
+                <div className="mili-meta" style={{ color: '#526075' }}>이벤트성 마케팅 정보 수신</div>
               </div>
               <button
                 role="switch" aria-label="혜택 및 광고 알림" aria-checked={!!profile?.marketing_agreed}
@@ -1113,8 +1112,8 @@ export default function MyPage() {
               }}>
                 <span style={{ fontSize: '20px' }}>{item.icon}</span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '16px', fontWeight: 600, color: '#0f172a' }}>{item.label}</div>
-                  <div style={{ fontSize: '13px', color: '#526075' }}>{item.desc}</div>
+                  <div className="mili-item" style={{ color: '#0f172a' }}>{item.label}</div>
+                  <div className="mili-meta" style={{ color: '#526075' }}>{item.desc}</div>
                 </div>
                 <span style={{ fontSize: '16px', color: '#d1d5db' }}>›</span>
               </div>
@@ -1124,7 +1123,7 @@ export default function MyPage() {
           {/* Legal Modal */}
           {legalModal.show && (
             <div style={{
-              position: 'fixed', lineHeight: 1.5, top: 0, left: 0, right: 0, bottom: 0,
+              position: 'fixed', lineHeight: 'var(--dialog-leading)', top: 0, left: 0, right: 0, bottom: 0,
               backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center',
               zIndex: 1000, padding: '10px'
             }}>
@@ -1133,13 +1132,13 @@ export default function MyPage() {
                 maxHeight: '80vh', display: 'flex', flexDirection: 'column'
               }}>
                 <div style={{ padding: '10px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>{legalModal.title}</h3>
+                  <h3 className="mili-title" style={{ margin: 0 }}>{legalModal.title}</h3>
                   <button onClick={() => setLegalModal({ ...legalModal, show: false })} style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer' }}>✕</button>
                 </div>
-                <div style={{ padding: '10px', overflowY: 'auto', fontSize: '15px', lineHeight: 1.6, whiteSpace: 'pre-wrap', color: '#334155' }}>
+                <div className="mili-legal-text" style={{ padding: '10px', overflowY: 'auto', whiteSpace: 'pre-wrap', color: '#334155' }}>
                   {legalModal.content}
                   {legalModal.title === '마케팅 정보 수신 동의' && (
-                    <div style={{ marginTop: '16px', padding: '6px', background: '#f8fafc', borderRadius: '8px', fontSize: '14px', color: '#64748b' }}>
+                    <div className="mili-meta" style={{ marginTop: '16px', padding: '6px', background: '#f8fafc', borderRadius: '8px', color: '#64748b' }}>
                       동의 상태: {profile?.marketing_agreed ? '동의함' : '동의하지 않음'}
                       {profile?.marketing_agreed_at && ` (${formatDate(new Date(profile.marketing_agreed_at))})`}
                     </div>
@@ -1148,7 +1147,8 @@ export default function MyPage() {
                 <div style={{ padding: '8px', borderTop: '1px solid #f1f5f9' }}>
                   <button
                     onClick={() => setLegalModal({ ...legalModal, show: false })}
-                    style={{ width: '100%', padding: '6px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '10px', fontWeight: 700, cursor: 'pointer' }}
+                    className="mili-button"
+                    style={{ width: '100%', padding: '6px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '10px', cursor: 'pointer' }}
                   >
                     닫기
                   </button>
@@ -1161,7 +1161,7 @@ export default function MyPage() {
 
       {activeTab !== 'info' && (
         <div className="mili-subcards">
-          <h3 style={{ fontSize: '17px', fontWeight: 700 }}>
+          <h3>
             {activeTab === 'myPosts' ? '📝 내가 쓴 글' : '❤️ 찜한 글'}
           </h3>
           {!listedPosts.length ? (
@@ -1190,6 +1190,7 @@ export default function MyPage() {
 
       <button
         onClick={handleSignOut}
+        className="mili-button"
         style={{
           width: '100%',
           padding: '8px',
@@ -1197,8 +1198,6 @@ export default function MyPage() {
           border: 'none',
           background: '#fff',
           color: '#ef4444',
-          fontSize: '17px',
-          fontWeight: 700,
           boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
           cursor: 'pointer',
           display: 'flex',
@@ -1218,9 +1217,9 @@ export default function MyPage() {
               setWithdrawalReason('')
               setShowWithdrawalModal(true)
             }}
+            className="mili-minor"
             style={{
-              background: 'none', border: 'none', color: '#526075',
-              fontSize: '15px', textDecoration: 'underline', cursor: 'pointer'
+              background: 'none', border: 'none', color: '#526075', textDecoration: 'underline', cursor: 'pointer'
             }}
           >
             탈퇴하려면 여기를 눌러주세요.
@@ -1242,8 +1241,8 @@ export default function MyPage() {
           }} onClick={e => e.stopPropagation()}>
             {withdrawalStep === 1 ? (
               <>
-                <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 800 }}>슬기로운 병영생활을 떠나시나요?</h3>
-                <p style={{ margin: '0 0 20px', fontSize: '15px', color: '#64748b', lineHeight: 1.5 }}>
+                <h3 className="mili-title" style={{ margin: '0 0 8px' }}>슬기로운 병영생활을 떠나시나요?</h3>
+                <p className="mili-dialog-text" style={{ margin: '0 0 20px', color: '#64748b' }}>
                   탈퇴하시려는 이유를 알려주시면<br />더 나은 서비스를 만드는 데 참고하겠습니다.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -1251,9 +1250,9 @@ export default function MyPage() {
                     <button
                       key={r}
                       onClick={() => setWithdrawalReason(r)}
+                      className="mili-minor"
                       style={{
-                        padding: '6px 8px', borderRadius: '12px', textAlign: 'left',
-                        fontSize: '15px', fontWeight: 600, border: '1.5px solid',
+                        padding: '6px 8px', borderRadius: '12px', textAlign: 'left', border: '1.5px solid',
                         borderColor: withdrawalReason === r ? accentColor : '#f1f5f9',
                         background: withdrawalReason === r ? `${accentColor}10` : '#fff',
                         color: withdrawalReason === r ? accentColor : '#475569',
@@ -1267,10 +1266,11 @@ export default function MyPage() {
                 <button
                   disabled={!withdrawalReason}
                   onClick={() => setWithdrawalStep(2)}
+                  className="mili-button"
                   style={{
                     marginTop: '24px', width: '100%', padding: '7px', borderRadius: '14px',
                     border: 'none', background: withdrawalReason ? accentColor : '#e2e8f0',
-                    color: '#fff', fontSize: '16px', fontWeight: 700, cursor: 'pointer'
+                    color: '#fff', cursor: 'pointer'
                   }}
                 >
                   다음으로
@@ -1281,18 +1281,18 @@ export default function MyPage() {
                 <div style={{ textAlign: 'center', marginBottom: '16px' }}>
                   <span style={{ fontSize: '40px' }}>⚠️</span>
                 </div>
-                <h3 style={{ margin: '0 0 8px', fontSize: '20px', fontWeight: 800, textAlign: 'center' }}>잠깐! 다시 한번 확인해 주세요</h3>
+                <h3 className="mili-title" style={{ margin: '0 0 8px', textAlign: 'center' }}>잠깐! 다시 한번 확인해 주세요</h3>
                 <div style={{
                   background: '#fff1f2', borderRadius: '16px', padding: '8px',
                   marginBottom: '20px', border: '1px solid #fee2e2'
                 }}>
-                  <p style={{ margin: 0, fontSize: '15px', color: '#e11d48', fontWeight: 700, lineHeight: 1.6, textAlign: 'center' }}>
+                  <p className="mili-dialog-warning" style={{ margin: 0, color: '#e11d48', textAlign: 'center' }}>
                     탈퇴 시 현재 보유 중인 모든<br />
-                    <span style={{ fontSize: '17px' }}>밀리포인트({profile?.points?.toLocaleString()}P)</span>가<br />
+                    <span style={{ fontSize: '1.1em' }}>밀리포인트({profile?.points?.toLocaleString()}P)</span>가<br />
                     즉시 소멸되며 복구가 불가능합니다.
                   </p>
                 </div>
-                <p style={{ margin: '0 0 24px', fontSize: '15px', color: '#64748b', textAlign: 'center', lineHeight: 1.5 }}>
+                <p className="mili-dialog-text" style={{ margin: '0 0 24px', color: '#64748b', textAlign: 'center' }}>
                   작성한 글·댓글·사진, 휴가 기록, 지인 연동과 계정이 모두 삭제됩니다.
                   내 글에 달린 댓글도 함께 삭제됩니다. 삭제 후에는 복구할 수 없습니다.<br />
                   정말로 탈퇴하시겠습니까?
@@ -1300,13 +1300,15 @@ export default function MyPage() {
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button
                     onClick={() => { if (!deleting) setShowWithdrawalModal(false) }}
-                    style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: '#f1f5f9', color: '#64748b', fontSize: '16px', fontWeight: 700, cursor: 'pointer' }}
+                    className="mili-button"
+                    style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: '#f1f5f9', color: '#64748b', cursor: 'pointer' }}
                   >
                     취소
                   </button>
                   <button
                     disabled={deleting} onClick={handleWithdrawal}
-                    style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: '#ef4444', color: '#fff', fontSize: '16px', fontWeight: 700, cursor: 'pointer' }}
+                    className="mili-button"
+                    style={{ flex: 1, padding: '7px', borderRadius: '14px', border: 'none', background: '#ef4444', color: '#fff', cursor: 'pointer' }}
                   >
                     탈퇴하기
                   </button>

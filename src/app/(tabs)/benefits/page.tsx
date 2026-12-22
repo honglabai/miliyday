@@ -265,7 +265,7 @@ export default function BenefitsPage() {
   return (
     <div className="mili-feed mili-page mili-cards benefits-feed">
       <div className="mili-heading">
-        <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>🎁 슬병혜택</h2>
+        <h2>🎁 슬병혜택</h2>
         <button onClick={() => {
           setNewCategory(activeCategory === '전체' ? 'PX핫템' : activeCategory);
           setShowModal(true);
@@ -321,29 +321,29 @@ export default function BenefitsPage() {
                       <select
                         value={editCategory}
                         onChange={e => setEditCategory(e.target.value)}
-                        style={{ padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '16px' }}
+                        style={{ padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px' }}
                       >
                         {CATEGORIES.filter(c => c !== '전체').map(c => <option key={c} value={c}>{c}</option>)}
                       </select>
                       <input
                         type="text" value={editTitle} onChange={e => setEditTitle(e.target.value)}
-                        style={{ flex: 1, padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '16px' }}
+                        style={{ flex: 1, padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px' }}
                       />
                     </div>
                     <textarea
                       value={editBody}
                       onChange={e => setEditBody(e.target.value)}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '16px', resize: 'vertical', minHeight: '100px' }}
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', resize: 'vertical', minHeight: '100px' }}
                     />
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                      <button onClick={() => setEditingPostId(null)} style={{ padding: '4px 6px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', fontSize: '14px', cursor: 'pointer' }}>취소</button>
-                      <button onClick={() => handleEditSave(p.id)} style={{ padding: '4px 6px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', fontSize: '14px', cursor: 'pointer' }}>저장</button>
+                      <button onClick={() => setEditingPostId(null)} className="mili-minor" style={{ padding: '4px 6px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', cursor: 'pointer' }}>취소</button>
+                      <button onClick={() => handleEditSave(p.id)} className="mili-minor" style={{ padding: '4px 6px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>저장</button>
                     </div>
                   </div>
                 ) : (
                   <div className="post-body">
-                    <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
-                    <p style={{ margin: 0, fontSize: '15px', color: '#475569', whiteSpace: 'pre-wrap' }}>{p.body}</p>
+                    <h3 style={{ color: '#0f172a' }}>{p.title}</h3>
+                    <p style={{ margin: 0, color: '#475569', whiteSpace: 'pre-wrap' }}>{p.body}</p>
                   </div>
                 )}
 
@@ -358,25 +358,25 @@ export default function BenefitsPage() {
                 <div className="post-actions">
                   <button onClick={() => toggleLike(p)} style={{
                     border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                    color: p.isLiked ? '#ef4444' : '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
+                    color: p.isLiked ? '#ef4444' : '#64748b', padding: 0
                   }}>
                     <span>{p.isLiked ? '❤️' : '🤍'}</span> {p.likes_count}
                   </button>
                   <button onClick={() => toggleBookmark(p)} style={{
                     border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                    color: p.isBookmarked ? '#8b5cf6' : '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
+                    color: p.isBookmarked ? '#8b5cf6' : '#64748b', padding: 0
                   }}>
                     <span>{p.isBookmarked ? '🔖' : '📑'}</span>
                   </button>
                   <button onClick={() => toggleComments(p)} style={{
                     border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                    color: '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
+                    color: '#64748b', padding: 0
                   }}>
                     <span>💬</span> {p.comments_count}
                   </button>
                   <button className="post-share" onClick={() => handleShare(p)} style={{
                     border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                    color: '#64748b', fontSize: '15px', fontWeight: 600, padding: 0
+                    color: '#64748b', padding: 0
                   }}>
                     🔗 공유
                   </button>
@@ -396,12 +396,12 @@ export default function BenefitsPage() {
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ display: 'flex', gap: '6px', alignItems: 'baseline' }}>
-                            <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                            <span className="mili-author" style={{ color: '#0f172a' }}>
                               {c.profiles?.nickname || '사용자'}
                             </span>
-                            <span style={{ fontSize: '12px', color: '#526075' }}>{formatTimeAgo(c.created_at)}</span>
+                            <span className="mili-meta" style={{ color: '#526075' }}>{formatTimeAgo(c.created_at)}</span>
                           </div>
-                          <div style={{ fontSize: '15px', color: '#475569', marginTop: '2px' }}>{c.body}</div>
+                          <div className="mili-copy" style={{ color: '#475569', marginTop: '2px' }}>{c.body}</div>
                         </div>
                       </div>
                     ))}
@@ -412,13 +412,12 @@ export default function BenefitsPage() {
                         onChange={(e) => setCommentInput(prev => ({ ...prev, [p.id]: e.target.value }))}
                         onKeyDown={(e) => { if (e.key === 'Enter') submitComment(p) }}
                         style={{
-                          flex: 1, padding: '4px 6px', borderRadius: '16px', border: '1px solid #e2e8f0',
-                          fontSize: '16px', outline: 'none'
+                          flex: 1, padding: '4px 6px', borderRadius: '16px', border: '1px solid #e2e8f0', outline: 'none'
                         }}
                       />
-                      <button onClick={() => submitComment(p)} style={{
+                      <button onClick={() => submitComment(p)} className="mili-minor" style={{
                         padding: '4px 7px', borderRadius: '16px', border: 'none',
-                        background: '#0f172a', color: '#fff', fontSize: '14px', fontWeight: 600, cursor: 'pointer'
+                        background: '#0f172a', color: '#fff', cursor: 'pointer'
                       }}>등록</button>
                     </div>
                   </div>
@@ -440,11 +439,11 @@ export default function BenefitsPage() {
             background: '#fff', width: '100%', maxWidth: '400px', borderRadius: '24px',
             padding: '12px', paddingBottom: '32px'
           }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 800 }}>새 혜택 정보 공유</h3>
+            <h3 className="mili-title" style={{ margin: '0 0 16px' }}>새 혜택 정보 공유</h3>
 
             <select value={newCategory} onChange={e => setNewCategory(e.target.value)} style={{
               width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0',
-              marginBottom: '12px', fontSize: '16px', outline: 'none', background: '#fafbff'
+              marginBottom: '12px', outline: 'none', background: '#fafbff'
             }}>
               {CATEGORIES.filter(c => c !== '전체').map(c => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -453,7 +452,7 @@ export default function BenefitsPage() {
               type="text" placeholder="제목을 입력하세요" value={newTitle} onChange={e => setNewTitle(e.target.value)}
               style={{
                 width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0',
-                marginBottom: '12px', fontSize: '16px', outline: 'none', boxSizing: 'border-box'
+                marginBottom: '12px', outline: 'none', boxSizing: 'border-box'
               }}
             />
 
@@ -461,7 +460,7 @@ export default function BenefitsPage() {
               placeholder="내용을 자세히 작성해주세요" value={newBody} onChange={e => setNewBody(e.target.value)}
               style={{
                 width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0',
-                marginBottom: '12px', fontSize: '16px', height: '100px', resize: 'none', outline: 'none', boxSizing: 'border-box'
+                marginBottom: '12px', height: '100px', resize: 'none', outline: 'none', boxSizing: 'border-box'
               }}
             />
 
@@ -476,21 +475,21 @@ export default function BenefitsPage() {
             ) : (
               <div style={{ marginBottom: '16px' }}>
                 <input type="file" accept="image/*" id="hidden-file-input" style={{ display: 'none' }} onChange={handleImageChange} ref={fileInputRef} />
-                <button onClick={() => fileInputRef.current?.click()} style={{
+                <button onClick={() => fileInputRef.current?.click()} className="mili-button" style={{
                   width: '100%', padding: '6px', borderRadius: '12px', border: '1px dashed #cbd5e1',
-                  background: '#f8fafc', color: '#64748b', fontSize: '15px', cursor: 'pointer'
+                  background: '#f8fafc', color: '#64748b', cursor: 'pointer'
                 }}>📸 사진 첨부 (선택)</button>
               </div>
             )}
 
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button disabled={isSubmitting} onClick={() => setShowModal(false)} style={{
+              <button disabled={isSubmitting} onClick={() => setShowModal(false)} className="mili-button" style={{
                 flex: 1, padding: '7px', border: 'none', borderRadius: '12px',
-                background: '#f1f5f9', color: '#64748b', fontWeight: 600, cursor: 'pointer'
+                background: '#f1f5f9', color: '#64748b', cursor: 'pointer'
               }}>취소</button>
-              <button disabled={isSubmitting} onClick={handleCreatePost} style={{
+              <button disabled={isSubmitting} onClick={handleCreatePost} className="mili-button" style={{
                 flex: 1, padding: '7px', border: 'none', borderRadius: '12px',
-                background: '#0f172a', color: '#fff', fontWeight: 600, cursor: 'pointer'
+                background: '#0f172a', color: '#fff', cursor: 'pointer'
               }}>{isSubmitting ? '업로드...' : '등록하기'}</button>
             </div>
           </div>
@@ -499,10 +498,9 @@ export default function BenefitsPage() {
 
       {/* 포인트 토스트 */}
       {pointToast && (
-        <div style={{
+        <div className="mili-item" style={{
           position: 'fixed', bottom: '80px', left: '50%', transform: 'translateX(-50%)',
-          background: '#0f172a', color: '#fff', padding: '5px 10px', borderRadius: '12px',
-          fontSize: '15px', fontWeight: 700, zIndex: 100,
+          background: '#0f172a', color: '#fff', padding: '5px 10px', borderRadius: '12px', zIndex: 100,
           boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
           animation: 'fadeIn 0.3s ease',
         }}>
