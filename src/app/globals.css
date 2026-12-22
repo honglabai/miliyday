@@ -289,12 +289,14 @@ main, header { overflow-wrap: anywhere; }
 .menu-content {
   --card-gap: 6px;
   --subcard-gap: 4px;
-  --card-padding: 6px 8px;
-  --subcard-padding: 3px 5px;
-  /* 16px 일반 글과 15px 본문은 모두 20.328px의 줄 높이를 사용한다. */
-  --card-leading: 1.2705;
-  --body-leading: 1.3552;
-  --dialog-leading: 1.65;
+  --card-padding: 6.6px 8px;
+  --subcard-padding: 3.3px 5px;
+  --row-padding: 4.4px 8px;
+  --dialog-padding: 13.2px 12px;
+  /* 기본 16px 글자와 15px 본문의 줄 높이를 약 22.36px로 맞춘다. */
+  --card-leading: 1.39755;
+  --body-leading: 1.49072;
+  --dialog-leading: 1.815;
   flex: 1;
   max-width: 100%;
   overflow-x: hidden;
@@ -336,7 +338,7 @@ main, header { overflow-wrap: anywhere; }
 .mili-total { font-size: 22px; font-weight: 800; }
 .mili-amount { font-size: 28px; font-weight: 800; }
 .mili-dialog-text { font-size: 15px; font-weight: 400; line-height: var(--dialog-leading); }
-.mili-dialog-warning, .mili-legal-text { font-size: 15px; line-height: 1.76; }
+.mili-dialog-warning, .mili-legal-text { font-size: 15px; line-height: 1.936; }
 .mili-dialog-warning { font-weight: 700; }
 
 .mili-page { max-width: 480px; margin-inline: auto; }
@@ -365,9 +367,9 @@ main, header { overflow-wrap: anywhere; }
 .mili-panel div.mili-row { min-height: 28px; }
 .mili-panel [role=timer] { display: block; margin-block: 2px; }
 .mili-action { margin-top: 6px; padding: 5px 10px; border-radius: 12px; background: #e7f1e8; color: #245632; font-weight: bold; justify-content: center; width: 100%; }
-.menu-content .mili-action { margin-top: 4px; padding: 3px 6px; }
+.menu-content .mili-action { margin-top: 4px; padding: 3.3px 6px; }
 summary { padding-block: 10px; cursor: pointer; }
-.mili-panel summary { padding-block: 3px; align-content: center; }
+.mili-panel summary { padding-block: 3.3px; align-content: center; }
 .mili-panel details p { margin-top: 3px; }
 
 [role=dialog] > div { max-height: 95dvh; overflow-y: auto; }
@@ -379,7 +381,7 @@ summary { padding-block: 10px; cursor: pointer; }
   grid-auto-columns: calc((100% - 32px) / 5);
   gap: 8px;
   overflow-x: auto;
-  padding-block: 12px 4px;
+  padding-block: 13.2px 4.4px;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
 }
@@ -434,7 +436,7 @@ summary { padding-block: 10px; cursor: pointer; }
   gap: 6px;
   min-width: 0;
 }
-.post-byline { padding: 4px 8px 2px; }
+.post-byline { padding: 4.4px 8px 2.2px; }
 .post-avatar {
   display: grid;
   place-items: center;
@@ -460,7 +462,7 @@ summary { padding-block: 10px; cursor: pointer; }
 .post-tools { flex: none; gap: 4px; color: #526075; }
 .post-tools button { cursor: pointer; border-radius: 6px; border: 1px solid #e2e8f0; }
 .post-tools button:last-child { color: #b91c1c; background: #fee2e2; border-color: transparent; }
-.post-body { padding: 2px 8px 5px; }
+.post-body { padding: 2.2px 8px 5.5px; }
 .post-body h3 { margin-bottom: 3px; }
 .post-actions {
   flex-wrap: wrap;
@@ -471,7 +473,7 @@ summary { padding-block: 10px; cursor: pointer; }
 .post-actions button { justify-content: center; }
 .post-actions button:focus-visible { outline-offset: -3px; }
 .post-share { margin-left: auto; }
-.post-comments { padding: 4px 8px; background: #f8fafc; border-top: 1px solid #f1f5f9; }
+.post-comments { padding: var(--row-padding); background: #f8fafc; border-top: 1px solid #f1f5f9; }
 .post-comment { display: flex; gap: 6px; margin-bottom: 4px; line-height: var(--body-leading); }
 @media (max-width: 359px) {
   .post-byline { gap: 4px; }

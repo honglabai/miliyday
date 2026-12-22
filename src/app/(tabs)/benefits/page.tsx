@@ -437,7 +437,7 @@ export default function BenefitsPage() {
         }}>
           <div style={{
             background: '#fff', width: '100%', maxWidth: '400px', borderRadius: '24px',
-            padding: '12px', paddingBottom: '32px'
+            padding: 'var(--dialog-padding)', paddingBottom: '35.2px'
           }}>
             <h3 className="mili-title" style={{ margin: '0 0 16px' }}>새 혜택 정보 공유</h3>
 

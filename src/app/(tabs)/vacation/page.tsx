@@ -165,7 +165,7 @@ export default function VacationPage() {
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
             <div>
               <div className="mili-meta" style={{ opacity: 0.8 }}>다음 휴가까지</div>
-              <div style={{ fontSize: '36px', fontWeight: 900, lineHeight: 1.21 }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
+              <div style={{ fontSize: '36px', fontWeight: 900, lineHeight: 1.331 }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
             </div>
             <div style={{
               padding: 'var(--subcard-padding)', borderRadius: '12px',
@@ -369,7 +369,7 @@ export default function VacationPage() {
         boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
       }}>
         {/* 탭 */}
-        <div style={{ display: 'flex', gap: '4px', marginBottom: 'var(--card-gap)', background: '#f1f5f9', borderRadius: '10px', padding: '3px' }}>
+        <div style={{ display: 'flex', gap: '4px', marginBottom: 'var(--card-gap)', background: '#f1f5f9', borderRadius: '10px', padding: '3.3px 3px' }}>
           {[
             { key: 'upcoming' as const, label: `예정 (${upcomingRecords.length})` },
             { key: 'past' as const, label: `사용 완료 (${pastRecords.length})` },
@@ -401,7 +401,7 @@ export default function VacationPage() {
               return (
                 <div key={r.id} style={{
                   display: 'flex', alignItems: 'center', gap: '6px',
-                  padding: '2px 5px', borderRadius: '14px',
+                  padding: '2.2px 5px', borderRadius: '14px',
                   background: isOngoing ? `${typeInfo.color}08` : '#f8fafc',
                   border: isOngoing ? `1.5px solid ${typeInfo.color}30` : '1px solid #f1f5f9',
                   transition: 'all 0.2s',
