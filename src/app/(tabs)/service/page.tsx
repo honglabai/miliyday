@@ -9,7 +9,7 @@ export default function ServicePage() {
   const [branch, setBranch] = useState<Branch>('army')
   const [date, setDate] = useState('')
   return <div className="mili-stack">
-    <div className="mili-row"><h2>복무현황</h2><Link href="/">홈으로</Link></div>
+    <div className="mili-row"><h2>복무현황</h2><Link className="mili-minor" href="/">홈으로</Link></div>
     <ServiceSummary detail />
     <details className="mili-panel">
       <summary>전역일 계산기</summary>

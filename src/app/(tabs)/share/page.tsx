@@ -225,8 +225,8 @@ export default function SharePage() {
       ) : feed.length === 0 ? (
         <div className="mili-empty">
           <div style={{ fontSize: '40px', marginBottom: '12px' }}>📷</div>
-          <div style={{ fontWeight: 700, color: '#64748b', marginBottom: '4px' }}>아직 첫 소식이 없네요!</div>
-          <div style={{ fontSize: '14px' }}>글쓰기를 눌러 사진을 올려보세요.</div>
+          <div className="mili-item" style={{ color: '#64748b', marginBottom: '4px' }}>아직 첫 소식이 없네요!</div>
+          <div className="mili-meta">글쓰기를 눌러 사진을 올려보세요.</div>
         </div>
       ) : (
         <div className="mili-cards">
@@ -264,10 +264,10 @@ export default function SharePage() {
                     <textarea 
                       value={editingCaption} 
                       onChange={(e) => setEditingCaption(e.target.value)}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '16px', resize: 'vertical', minHeight: '60px' }}
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', resize: 'vertical', minHeight: '60px' }}
                     />
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
-                      <button onClick={() => setEditingPostId(null)} style={{ padding: '4px 6px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', fontSize: '14px', cursor: 'pointer' }}>취소</button>
+                      <button onClick={() => setEditingPostId(null)} className="mili-minor" style={{ padding: '4px 6px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', cursor: 'pointer' }}>취소</button>
                       <button onClick={async () => {
                         const success = await editFeedPost(f.id, editingCaption)
                         if (success) {
@@ -276,11 +276,11 @@ export default function SharePage() {
                         } else {
                           alert('수정 중 오류가 발생했습니다.')
                         }
-                      }} style={{ padding: '4px 6px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', fontSize: '14px', cursor: 'pointer' }}>저장</button>
+                      }} className="mili-minor" style={{ padding: '4px 6px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>저장</button>
                     </div>
                   </div>
                 ) : f.caption && (
-                  <p className="post-body" style={{ margin: 0, fontSize: '16px', color: '#334155', whiteSpace: 'pre-wrap' }}>
+                  <p className="post-body" style={{ margin: 0, color: '#334155', whiteSpace: 'pre-wrap' }}>
                     {f.caption}
                   </p>
                 )}
@@ -307,7 +307,7 @@ export default function SharePage() {
                 )}
 
                 {f.images && f.images.length > 1 && (
-                  <div style={{ textAlign: 'center', fontSize: '12px', color: '#526075', marginTop: '2px' }}>
+                  <div className="mili-meta" style={{ textAlign: 'center', color: '#526075', marginTop: '2px' }}>
                     ← 옆으로 밀어서 사진 더 보기 →
                   </div>
                 )}
@@ -315,20 +315,17 @@ export default function SharePage() {
                 {/* Footer Actions */}
                 <div className="post-actions">
                   <button onClick={() => handleLike(f.id)} style={{
-                    display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
-                    fontSize: '15px', color: (user && f.liked) ? '#ef4444' : '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
+                    display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', color: (user && f.liked) ? '#ef4444' : '#64748b', cursor: 'pointer', padding: 0
                   }}>
                     {(user && f.liked) ? '❤️' : '🤍'} 좋아요 {f.likes > 0 && f.likes}
                   </button>
                   <button onClick={() => handleToggleComments(f)} style={{
-                    display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
-                    fontSize: '15px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
+                    display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', color: '#64748b', cursor: 'pointer', padding: 0
                   }}>
                     💬 댓글 {f.comments > 0 && f.comments}
                   </button>
                   {f.visibility === 'public' && <button className="post-share" onClick={() => handleShare(f)} style={{
-                    display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none',
-                    fontSize: '15px', color: '#64748b', fontWeight: 600, cursor: 'pointer', padding: 0
+                    display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', color: '#64748b', cursor: 'pointer', padding: 0
                   }}>
                     📤 공유
                   </button>}
@@ -348,12 +345,12 @@ export default function SharePage() {
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ display: 'flex', gap: '6px', alignItems: 'baseline' }}>
-                            <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                            <span className="mili-author" style={{ color: '#0f172a' }}>
                               {c.userName}
                             </span>
-                            <span style={{ fontSize: '12px', color: '#526075' }}>{formatTimeAgo(c.createdAt)}</span>
+                            <span className="mili-meta" style={{ color: '#526075' }}>{formatTimeAgo(c.createdAt)}</span>
                           </div>
-                          <div style={{ fontSize: '15px', color: '#475569', marginTop: '2px' }}>{c.body}</div>
+                          <div className="mili-copy" style={{ color: '#475569', marginTop: '2px' }}>{c.body}</div>
                         </div>
                       </div>
                     ))}
@@ -365,13 +362,12 @@ export default function SharePage() {
                         onChange={(e) => setCommentInputs(prev => ({ ...prev, [f.id]: e.target.value }))}
                         onKeyDown={(e) => { if(e.key === 'Enter') handleAddComment(f) }}
                         style={{
-                          flex: 1, padding: '4px 6px', borderRadius: '16px', border: '1px solid #e2e8f0',
-                          fontSize: '16px', outline: 'none'
+                          flex: 1, padding: '4px 6px', borderRadius: '16px', border: '1px solid #e2e8f0', outline: 'none'
                         }}
                       />
-                      <button onClick={() => handleAddComment(f)} style={{
+                      <button onClick={() => handleAddComment(f)} className="mili-minor" style={{
                         padding: '4px 7px', borderRadius: '16px', border: 'none',
-                        background: '#10b981', color: '#fff', fontSize: '14px', fontWeight: 600, cursor: 'pointer'
+                        background: '#10b981', color: '#fff', cursor: 'pointer'
                       }}>등록</button>
                     </div>
                   </div>
@@ -395,14 +391,15 @@ export default function SharePage() {
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '8px', borderBottom: '1px solid #f1f5f9'
           }}>
-            <button onClick={() => setShowModal(false)} style={{ border: 'none', background: 'none', fontSize: '18px', color: '#0f172a', fontWeight: 700, padding: 0 }}>✕</button>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>글 쓰기</h3>
+            <button onClick={() => setShowModal(false)} className="mili-minor" style={{ border: 'none', background: 'none', color: '#0f172a', padding: 0 }}>✕</button>
+            <h3 className="mili-title" style={{ margin: 0 }}>글 쓰기</h3>
             <button
               onClick={handleSubmit}
               disabled={isSubmitting || (!caption.trim() && images.length === 0)}
+              className="mili-button"
               style={{
                 border: 'none', background: isSubmitting || (!caption.trim() && images.length === 0) ? '#e2e8f0' : '#10b981',
-                color: '#fff', fontSize: '16px', fontWeight: 700, padding: '4px 7px', borderRadius: '16px',
+                color: '#fff', padding: '4px 7px', borderRadius: '16px',
                 transition: 'all 0.2s'
               }}
             >
@@ -420,7 +417,7 @@ export default function SharePage() {
               }}>
                 <RankIcon level={userRank as RankLevel} branch={userBranch as Branch} size={22} />
               </div>
-              <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+              <div className="mili-author" style={{ color: '#0f172a' }}>
                 {RANK_LABELS[userRank as RankLevel]} {userName}
               </div>
             </div>
@@ -430,7 +427,7 @@ export default function SharePage() {
               onChange={e => setVisibility(e.target.value as Visibility)}
               style={{
                 padding: '4px 5px', borderRadius: '8px', border: '1px solid #e2e8f0',
-                background: '#f8fafc', fontSize: '16px', fontWeight: 600, color: '#475569',
+                background: '#f8fafc', color: '#475569',
                 outline: 'none'
               }}
             >
@@ -446,7 +443,7 @@ export default function SharePage() {
             onChange={e => setCaption(e.target.value)}
             placeholder="무슨 일이 일어나고 있나요? 전우들이나 가족, 지인들에게 근황을 전해보세요."
             style={{
-              flex: 1, border: 'none', padding: '0 8px', fontSize: '18px', lineHeight: 1.5,
+              flex: 1, border: 'none', padding: '0 8px',
               color: '#0f172a', resize: 'none', outline: 'none'
             }}
           />
@@ -479,7 +476,8 @@ export default function SharePage() {
           }}>
             <button
               onClick={() => fileInputRef.current?.click()}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', fontSize: '16px', color: '#10b981', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+              className="mili-button"
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', color: '#10b981', cursor: 'pointer', padding: 0 }}
             >
               <span style={{ fontSize: '22px' }}>📸</span> 사진 첨부
             </button>
@@ -505,10 +503,9 @@ export default function SharePage() {
 
       {/* 포인트 토스트 */}
       {pointToast && (
-        <div style={{
+        <div className="mili-item" style={{
           position: 'fixed', bottom: '80px', left: '50%', transform: 'translateX(-50%)',
-          background: '#0f172a', color: '#fff', padding: '5px 10px', borderRadius: '12px',
-          fontSize: '15px', fontWeight: 700, zIndex: 100,
+          background: '#0f172a', color: '#fff', padding: '5px 10px', borderRadius: '12px', zIndex: 100,
           boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
         }}>
           {pointToast}
