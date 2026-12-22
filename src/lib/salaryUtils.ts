@@ -43,8 +43,7 @@ export function calcMonthlySalaries(enlistDate: string, branch: Branch): Monthly
   const entries: MonthlyEntry[] = []
 
   for (let m = 0; m < totalMonths; m++) {
-    const d = new Date(enlist)
-    d.setMonth(d.getMonth() + m)
+    const d = new Date(Date.UTC(enlist.getUTCFullYear(), enlist.getUTCMonth() + m, 1))
 
     let rank: RankLevel = 1
     if (m >= promo.toSergeant) rank = 4
@@ -56,7 +55,7 @@ export function calcMonthlySalaries(enlistDate: string, branch: Branch): Monthly
       date: d,
       rank,
       salary: SALARY_BY_RANK[rank],
-      label: `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`,
+      label: `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`,
     })
   }
 
@@ -94,13 +93,7 @@ export function calcSavings(monthlyDeposit: number, totalServiceMonths: number):
     const remainingMonths = months - m
     interest += monthlyDeposit * (SAVINGS.BASE_RATE / 12) * remainingMonths
   }
-  // 매칭금에 대한 이자도 동일하게 계산
-  let matchingInterest = 0
-  for (let m = 0; m < months; m++) {
-    const remainingMonths = months - m
-    matchingInterest += monthlyDeposit * SAVINGS.MATCHING_RATIO * (SAVINGS.BASE_RATE / 12) * remainingMonths
-  }
-  interest = Math.round(interest + matchingInterest)
+  interest = Math.round(interest)
 
   return {
     monthlyDeposit,

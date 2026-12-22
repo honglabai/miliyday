@@ -1,4 +1,6 @@
+import { pageSize, type PageQuery } from './usePostList'
 import { createClient } from '@/lib/supabase'
+import { firstAuthor, type FeedCommentRow, type FeedPostRow, type WithAuthor } from '@/types/database'
 
 export interface FeedItem {
   id: string
@@ -12,6 +14,7 @@ export interface FeedItem {
   images: string[] // URLs or Base64
   visibility: 'public' | 'connections' | 'private'
   createdAt: string
+  liked?: boolean
   likes: number
   comments: number
   showComments?: boolean
@@ -30,34 +33,43 @@ export interface FeedComment {
 }
 
 // Load feed from Supabase (includes owner profile info via join)
-export async function loadFeed(): Promise<FeedItem[]> {
+export async function loadFeed({offset,postId,userId}: PageQuery): Promise<FeedItem[]> {
   const supabase = createClient()
-  const { data, error } = await supabase
-    .from('feed_posts')
+  let query = supabase.rpc('visible_feed')
     .select(`
       id, user_id, caption, images, visibility, likes, comments_count, created_at,
-      profiles:user_id ( display_name, nickname, avatar_url, rank_level, branch )
+      profiles:user_id ( nickname, avatar_url, rank_level, branch )
     `)
-    .order('created_at', { ascending: false })
-    .limit(50)
-
-  if (error || !data) return []
-
-  return data.map((row: any) => ({
-    id: row.id,
-    ownerId: row.user_id || '',
-    ownerName: row.profiles?.display_name || '사용자',
-    ownerNickname: row.profiles?.nickname || '',
-    ownerAvatar: row.profiles?.avatar_url || '',
-    ownerRank: row.profiles?.rank_level || 1,
-    ownerBranch: row.profiles?.branch || 'army',
-    caption: row.caption || '',
-    images: row.images || [],
-    visibility: row.visibility || 'connections',
-    createdAt: row.created_at,
-    likes: row.likes || 0,
-    comments: row.comments_count || 0,
-  }))
+  if (postId) query = query.eq('id',postId)
+  const { data, error } = await query.order('created_at', {ascending:false})
+    .order('id',{ascending:false}).range(offset,offset+pageSize)
+  if (error || !Array.isArray(data)) throw new Error('생활공유 조회 실패')
+  const liked = new Set<string>()
+  if (userId && data.length) {
+    const reactions = await supabase.from('feed_likes').select('feed_post_id')
+      .eq('user_id',userId).in('feed_post_id', (data as FeedPostRow[]).map(p => p.id))
+    if (reactions.error) throw new Error('좋아요 조회 실패')
+    reactions.data.forEach(r => liked.add(r.feed_post_id))
+  }
+  return (data as WithAuthor<FeedPostRow>[]).map((row) => {
+    const author = firstAuthor(row.profiles)
+    return {
+      id: row.id,
+      ownerId: row.user_id || '',
+      ownerName: '사용자',
+      ownerNickname: author?.nickname || '',
+      ownerAvatar: author?.avatar_url || '',
+      ownerRank: author?.rank_level || 1,
+      ownerBranch: author?.branch || 'army',
+      caption: row.caption || '',
+      images: row.images || [],
+      visibility: row.visibility || 'connections',
+      createdAt: row.created_at,
+      liked: liked.has(row.id),
+      likes: row.likes || 0,
+      comments: row.comments_count || 0,
+    }
+  })
 }
 
 // Add a new post to Supabase
@@ -78,79 +90,30 @@ export async function addPost(post: {
     })
     .select(`
       id, user_id, caption, images, visibility, likes, comments_count, created_at,
-      profiles:user_id ( display_name, nickname, avatar_url, rank_level, branch )
+      profiles:user_id ( nickname, avatar_url, rank_level, branch )
     `)
     .single()
 
   if (error || !data) return null
 
+  const row = data as WithAuthor<FeedPostRow>
+  const author = firstAuthor(row.profiles)
+
   return {
-    id: data.id,
-    ownerId: data.user_id || '',
-    ownerName: (data as any).profiles?.display_name || '사용자',
-    ownerNickname: (data as any).profiles?.nickname || '',
-    ownerAvatar: (data as any).profiles?.avatar_url || '',
-    ownerRank: (data as any).profiles?.rank_level || 1,
-    ownerBranch: (data as any).profiles?.branch || 'army',
-    caption: data.caption || '',
-    images: data.images || [],
-    visibility: data.visibility || 'connections',
-    createdAt: data.created_at,
-    likes: data.likes || 0,
-    comments: data.comments_count || 0,
+    id: row.id,
+    ownerId: row.user_id || '',
+    ownerName: '사용자',
+    ownerNickname: author?.nickname || '',
+    ownerAvatar: author?.avatar_url || '',
+    ownerRank: author?.rank_level || 1,
+    ownerBranch: author?.branch || 'army',
+    caption: row.caption || '',
+    images: row.images || [],
+    visibility: row.visibility || 'connections',
+    createdAt: row.created_at,
+    likes: row.likes || 0,
+    comments: row.comments_count || 0,
   }
-}
-
-// Toggle like (with localStorage-based duplicate prevention)
-export async function toggleLike(postId: string, userId: string): Promise<{ liked: boolean; newCount: number }> {
-  const supabase = createClient()
-  const storageKey = `feed_likes_${userId}`
-  
-  // Get liked posts from localStorage
-  let likedPosts: string[] = []
-  try {
-    likedPosts = JSON.parse(localStorage.getItem(storageKey) || '[]')
-  } catch { likedPosts = [] }
-
-  const alreadyLiked = likedPosts.includes(postId)
-  
-  // Get current count
-  const { data: post } = await supabase
-    .from('feed_posts')
-    .select('likes')
-    .eq('id', postId)
-    .single()
-
-  if (!post) return { liked: false, newCount: 0 }
-
-  const newCount = alreadyLiked 
-    ? Math.max(0, post.likes - 1) 
-    : post.likes + 1
-
-  const { error } = await supabase
-    .from('feed_posts')
-    .update({ likes: newCount })
-    .eq('id', postId)
-
-  if (error) return { liked: alreadyLiked, newCount: post.likes }
-
-  // Update localStorage
-  if (alreadyLiked) {
-    likedPosts = likedPosts.filter(id => id !== postId)
-  } else {
-    likedPosts.push(postId)
-  }
-  localStorage.setItem(storageKey, JSON.stringify(likedPosts))
-
-  return { liked: !alreadyLiked, newCount }
-}
-
-// Check if user has liked a post
-export function isPostLiked(postId: string, userId: string): boolean {
-  try {
-    const likedPosts = JSON.parse(localStorage.getItem(`feed_likes_${userId}`) || '[]')
-    return likedPosts.includes(postId)
-  } catch { return false }
 }
 
 // Delete a feed post
@@ -159,7 +122,7 @@ export async function deleteFeedPost(postId: string): Promise<boolean> {
   const { error } = await supabase
     .from('feed_posts')
     .delete()
-    .eq('id', postId)
+    .eq('id', postId).select('id').single()
   return !error
 }
 
@@ -169,7 +132,7 @@ export async function editFeedPost(postId: string, newCaption: string): Promise<
   const { error } = await supabase
     .from('feed_posts')
     .update({ caption: newCaption })
-    .eq('id', postId)
+    .eq('id', postId).select('id').single()
   return !error
 }
 
@@ -191,29 +154,32 @@ export function formatTimeAgo(dateString: string) {
 }
 
 // Load comments for a feed post
-export async function loadFeedComments(postId: string): Promise<FeedComment[]> {
+export async function loadFeedComments(postId: string): Promise<FeedComment[] | null> {
   const supabase = createClient()
   const { data, error } = await supabase
     .from('feed_comments')
     .select(`
       id, user_id, body, created_at,
-      profiles:user_id ( display_name, nickname, avatar_url, rank_level, branch )
+      profiles:user_id ( nickname, avatar_url, rank_level, branch )
     `)
     .eq('feed_post_id', postId)
     .order('created_at', { ascending: true })
 
-  if (error || !data) return []
+  if (error || !data) return null
 
-  return data.map((row: any) => ({
-    id: row.id,
-    userId: row.user_id,
-    userName: row.profiles?.nickname || row.profiles?.display_name || '사용자',
-    userAvatar: row.profiles?.avatar_url || '',
-    userRank: row.profiles?.rank_level || 1,
-    userBranch: row.profiles?.branch || 'army',
-    body: row.body || '',
-    createdAt: row.created_at,
-  }))
+  return (data as WithAuthor<FeedCommentRow>[]).map((row) => {
+    const author = firstAuthor(row.profiles)
+    return {
+      id: row.id,
+      userId: row.user_id,
+      userName: author?.nickname || '사용자',
+      userAvatar: author?.avatar_url || '',
+      userRank: author?.rank_level || 1,
+      userBranch: author?.branch || 'army',
+      body: row.body || '',
+      createdAt: row.created_at,
+    }
+  })
 }
 
 // Add a comment to a feed post
@@ -224,26 +190,23 @@ export async function addFeedComment(postId: string, userId: string, body: strin
     .insert({ feed_post_id: postId, user_id: userId, body })
     .select(`
       id, user_id, body, created_at,
-      profiles:user_id ( display_name, nickname, avatar_url, rank_level, branch )
+      profiles:user_id ( nickname, avatar_url, rank_level, branch )
     `)
     .single()
 
   if (error || !data) return null
 
-  // Increment comment count in feed_posts
-  const { data: post } = await supabase.from('feed_posts').select('comments_count').eq('id', postId).single()
-  if (post) {
-    await supabase.from('feed_posts').update({ comments_count: post.comments_count + 1 }).eq('id', postId)
-  }
+  const row = data as WithAuthor<FeedCommentRow>
+  const author = firstAuthor(row.profiles)
 
   return {
-    id: data.id,
-    userId: data.user_id,
-    userName: (data as any).profiles?.nickname || (data as any).profiles?.display_name || '사용자',
-    userAvatar: (data as any).profiles?.avatar_url || '',
-    userRank: (data as any).profiles?.rank_level || 1,
-    userBranch: (data as any).profiles?.branch || 'army',
-    body: data.body || '',
-    createdAt: data.created_at,
+    id: row.id,
+    userId: row.user_id,
+    userName: author?.nickname || '사용자',
+    userAvatar: author?.avatar_url || '',
+    userRank: author?.rank_level || 1,
+    userBranch: author?.branch || 'army',
+    body: row.body || '',
+    createdAt: row.created_at,
   }
 }

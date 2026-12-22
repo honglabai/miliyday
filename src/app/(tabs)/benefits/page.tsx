@@ -1,50 +1,55 @@
 "use client"
-import React, { useEffect, useState, useRef } from 'react'
+import PostByline from '@/components/PostByline'
+import { useModal } from '@/lib/useModal'
+import { SITE_URL } from '@/constants/site'
+import { usePostList, setReaction, loadBoardPage, type PageQuery } from '@/lib/usePostList'
+import NextImage from 'next/image'
+import React, { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase'
-import { useAuth } from '@/components/AuthProvider'
+import { useAuth, isAdmin } from '@/components/AuthProvider'
 import { earnContentReward } from '@/lib/pointUtils'
-import RankIcon, { RANKS, BRANCHES, type Branch, type RankLevel } from '@/components/RankIcon'
+import RankIcon, { type Branch, type RankLevel } from '@/components/RankIcon'
+import type { AuthorSummary, CommentRow, PostRow } from '@/types/database'
 
-interface Comment {
-  id: string
-  user_id: string
-  body: string
-  created_at: string
-  profiles?: any
+interface Comment extends CommentRow {
+  profiles?: AuthorSummary | null
 }
 
-interface Post {
-  id: string
-  title: string
-  body: string
-  category: string
-  image_url?: string
-  likes_count: number
-  comments_count: number
-  created_at: string
-  user_id: string
-  board_type: string
-  profiles?: any
+/** DB 행에 이 화면에서만 쓰는 UI 상태를 얹은 형태. */
+interface Post extends PostRow {
+  profiles?: AuthorSummary | null
   isLiked?: boolean
   isBookmarked?: boolean
   showComments?: boolean
   commentsList?: Comment[]
 }
 
+const readPage = (args: PageQuery) => loadBoardPage('benefits',args)
+
 const CATEGORIES = ['전체', 'PX핫템', '병영혜택', '할인정보', '행사안내', '프로모션']
 
 const categoryColors: Record<string, string> = {
-  'PX핫템': '#f59e0b',
-  '할인정보': '#0b6efd',
-  '행사안내': '#10b981',
-  '프로모션': '#8b5cf6',
-  '병영혜택': '#ec4899',
+  'PX핫템': '#99560a',
+  '할인정보': '#195dbe',
+  '행사안내': '#067659',
+  '프로모션': '#7047be',
+  '병영혜택': '#b82f71',
+}
+
+// 렌더 시점 기준 상대 시각. 컴포넌트 상태에 의존하지 않으므로 모듈 스코프에 둔다.
+const formatTimeAgo = (dateStr: string) => {
+  const diff = Date.now() - new Date(dateStr).getTime()
+  const mins = Math.floor(diff / 60000)
+  if (mins < 60) return `${Math.max(1, mins)}분 전`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return `${hours}시간 전`
+  return `${Math.floor(hours / 24)}일 전`
 }
 
 export default function BenefitsPage() {
   const { user, profile } = useAuth()
-  const [posts, setPosts] = useState<Post[]>([])
-  const [loading, setLoading] = useState(false)
+  // 관리자 판정은 profiles.role 만 근거로 한다. 닉네임은 사용자가 직접 바꿀 수 있어 신뢰할 수 없다.
+  const isAdminUser = isAdmin(profile)
   const [activeCategory, setActiveCategory] = useState('전체')
   const [pointToast, setPointToast] = useState('')
 
@@ -66,46 +71,9 @@ export default function BenefitsPage() {
   const [editBody, setEditBody] = useState('')
   const [editCategory, setEditCategory] = useState('')
 
-  const fetchPosts = async () => {
-    setLoading(true)
-    const supabase = createClient()
-    const { data: postsData, error } = await supabase
-      .from('posts')
-      .select('*, profiles:user_id(nickname, display_name, avatar_url, rank_level, branch)')
-      .eq('board_type', 'benefits')
-      .order('created_at', { ascending: false })
-
-    if (!error && postsData) {
-      let likesData: any[] = []
-      let bookmarksData: any[] = []
-
-      if (user?.id) {
-        const [{ data: l }, { data: b }] = await Promise.all([
-          supabase.from('post_likes').select('post_id').eq('user_id', user.id),
-          supabase.from('post_bookmarks').select('post_id').eq('user_id', user.id)
-        ])
-        if (l) likesData = l
-        if (b) bookmarksData = b
-      }
-
-      const likeSet = new Set(likesData.map(l => l.post_id))
-      const bookmarkSet = new Set(bookmarksData.map(b => b.post_id))
-
-      const finalPosts = postsData.map(p => ({
-        ...p,
-        isLiked: likeSet.has(p.id),
-        isBookmarked: bookmarkSet.has(p.id),
-        showComments: false,
-        commentsList: []
-      }))
-      setPosts(finalPosts)
-    }
-    setLoading(false)
-  }
-
-  useEffect(() => {
-    fetchPosts()
-  }, [user])
+  const { rows: posts, setRows: setPosts, loading, failed, more, read, postId } =
+    usePostList<Post>(readPage, activeCategory, user?.id)
+  useModal(showModal, setShowModal, isSubmitting)
 
   const filtered = activeCategory === '전체' ? posts : posts.filter(p => p.category === activeCategory)
 
@@ -149,6 +117,7 @@ export default function BenefitsPage() {
   }
 
   const handleCreatePost = async () => {
+    if (isSubmitting) return
     if (!newTitle.trim() || !newBody.trim()) { alert('제목과 내용을 입력해주세요.'); return }
     if (!user) { alert('로그인이 필요합니다.'); return }
 
@@ -166,58 +135,53 @@ export default function BenefitsPage() {
         likes_count: 0,
         comments_count: 0,
       })
-      .select('*, profiles:user_id(nickname, display_name, avatar_url, rank_level, branch)')
+      .select('*, profiles:user_id(nickname, avatar_url, rank_level, branch)')
       .single()
 
-    if (!error && data) {
+    if (error || !data) {
+      setIsSubmitting(false)
+      return alert('게시글을 저장하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.')
+    }
+    if (data) {
       setPosts(prev => [{ ...data, isLiked: false, isBookmarked: false, showComments: false, commentsList: [] }, ...prev])
-      const result = await earnContentReward(user.id, 'post_reward', data.id)
-      if (result.earned) {
+      const result = await earnContentReward('post_reward', data.id)
+      if (result.failed) {
+        setPointToast('글 저장 완료 · 포인트 지급 여부를 확인하지 못했습니다.')
+        setTimeout(() => setPointToast(''), 5000)
+      } else if (result.earned) {
         setPointToast(`💰 ${result.points}P 적립! (오늘 ${result.remaining}회 남음)`)
         setTimeout(() => setPointToast(''), 3000)
       }
     }
-    setNewTitle(''); setNewBody(''); setNewImage(''); setNewCategory(activeCategory === '전체' ? '공지사항' : activeCategory)
+    setNewTitle(''); setNewBody(''); setNewImage(''); setNewCategory(activeCategory === '전체' ? 'PX핫템' : activeCategory)
     setShowModal(false)
     setIsSubmitting(false)
   }
 
   const toggleLike = async (post: Post) => {
     if (!user) return
-    const isLiked = post.isLiked
-    const newLikes = isLiked ? Math.max(0, post.likes_count - 1) : post.likes_count + 1
-
-    setPosts(prev => prev.map(p => p.id === post.id ? { ...p, isLiked: !isLiked, likes_count: newLikes } : p))
-
-    const supabase = createClient()
-    if (isLiked) {
-      await supabase.from('post_likes').delete().match({ post_id: post.id, user_id: user.id })
-    } else {
-      await supabase.from('post_likes').insert({ post_id: post.id, user_id: user.id })
-    }
-    await supabase.from('posts').update({ likes_count: newLikes }).eq('id', post.id)
+    const count = await setReaction(post.id, false, !post.isLiked)
+    if (count !== null) setPosts(prev => prev.map(p => p.id === post.id
+      ? { ...p, isLiked: !post.isLiked, likes_count: count } : p))
   }
 
   const toggleBookmark = async (post: Post) => {
     if (!user) return
-    const isBookmarked = post.isBookmarked
-    setPosts(prev => prev.map(p => p.id === post.id ? { ...p, isBookmarked: !isBookmarked } : p))
-
-    const supabase = createClient()
-    if (isBookmarked) {
-      await supabase.from('post_bookmarks').delete().match({ post_id: post.id, user_id: user.id })
-    } else {
-      await supabase.from('post_bookmarks').insert({ post_id: post.id, user_id: user.id })
-    }
+    const db = createClient()
+    const row = {post_id:post.id, user_id:user.id}
+    const {error} = post.isBookmarked ? await db.from('post_bookmarks').delete().match(row)
+      : await db.from('post_bookmarks').insert(row)
+    if (error) return alert('북마크를 저장하지 못했습니다.')
+    setPosts(prev => prev.map(p => p.id === post.id ? { ...p, isBookmarked: !post.isBookmarked } : p))
   }
 
   const handleDeletePost = async (id: string) => {
     if (!confirm('정말 삭제하시겠습니까?')) return
     const supabase = createClient()
-    const { error } = await supabase.from('posts').delete().eq('id', id)
+    const { error } = await supabase.from('posts').delete().eq('id', id).select('id').single()
     if (!error) {
       setPosts(prev => prev.filter(x => x.id !== id))
-    }
+    } else alert('글을 삭제하지 못했습니다.')
   }
 
   const handleEditSave = async (id: string) => {
@@ -229,7 +193,7 @@ export default function BenefitsPage() {
     const { error } = await supabase
       .from('posts')
       .update({ title: editTitle, body: editBody, category: editCategory })
-      .eq('id', id)
+      .eq('id', id).select('id').single()
 
     if (!error) {
       setPosts(prev => prev.map(p => p.id === id ? { ...p, title: editTitle, body: editBody, category: editCategory } : p))
@@ -243,7 +207,7 @@ export default function BenefitsPage() {
     const shareData = {
       title: post.title,
       text: post.body,
-      url: window.location.href, // Or generate a specific URL if router paths are supported
+      url: SITE_URL + '/benefits?post=' + encodeURIComponent(post.id),
     }
     if (navigator.share) {
       await navigator.share(shareData).catch(console.error)
@@ -259,10 +223,11 @@ export default function BenefitsPage() {
       const supabase = createClient()
       const { data } = await supabase
         .from('comments')
-        .select('*, profiles:user_id(nickname, display_name, avatar_url, rank_level, branch)')
+        .select('*, profiles:user_id(nickname, avatar_url, rank_level, branch)')
         .eq('post_id', post.id)
         .order('created_at', { ascending: true })
 
+      if (!data) return alert('댓글을 불러오지 못했습니다.')
       setPosts(prev => prev.map(p => p.id === post.id ? { ...p, showComments: true, commentsList: data || [] } : p))
     } else {
       setPosts(prev => prev.map(p => p.id === post.id ? { ...p, showComments: false } : p))
@@ -278,7 +243,7 @@ export default function BenefitsPage() {
     const { data } = await supabase
       .from('comments')
       .insert({ post_id: post.id, user_id: user.id, body: txt })
-      .select('*, profiles:user_id(nickname, display_name, avatar_url, rank_level, branch)')
+      .select('*, profiles:user_id(nickname, avatar_url, rank_level, branch)')
       .single()
 
     if (data) {
@@ -294,179 +259,124 @@ export default function BenefitsPage() {
         return p
       }))
       setCommentInput(prev => ({ ...prev, [post.id]: '' }))
-      await supabase.from('posts').update({ comments_count: newCount }).eq('id', post.id)
-    }
-  }
-
-  const formatTimeAgo = (dateStr: string) => {
-    const diff = Date.now() - new Date(dateStr).getTime()
-    const mins = Math.floor(diff / 60000)
-    if (mins < 60) return `${Math.max(1, mins)}분 전`
-    const hours = Math.floor(mins / 60)
-    if (hours < 24) return `${hours}시간 전`
-    return `${Math.floor(hours / 24)}일 전`
+    } else alert('댓글을 저장하지 못했습니다.')
   }
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', paddingBottom: '40px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-        <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#0f172a' }}>🎁 슬병혜택</h2>
+    <div className="mili-feed mili-page mili-cards benefits-feed">
+      <div className="mili-heading">
+        <h2>🎁 슬병혜택</h2>
         <button onClick={() => {
           setNewCategory(activeCategory === '전체' ? 'PX핫템' : activeCategory);
           setShowModal(true);
-        }} style={{
-          padding: '8px 16px', borderRadius: '20px', border: 'none',
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', color: '#fff',
-          fontSize: '13px', fontWeight: 700, cursor: 'pointer',
-          boxShadow: '0 2px 8px rgba(99,102,241,0.3)',
         }}>✏️ 글쓰기</button>
       </div>
 
-      {/* 카테고리 필터 */}
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', overflowX: 'auto', paddingBottom: '4px' }}>
+      <div className="mili-tabs">
         {CATEGORIES.map(cat => (
-          <button key={cat} onClick={() => setActiveCategory(cat)} style={{
-            padding: '6px 14px', borderRadius: '16px', border: 'none',
-            background: activeCategory === cat ? '#0f172a' : '#f1f5f9',
-            color: activeCategory === cat ? '#fff' : '#64748b',
-            fontSize: '12px', fontWeight: 600, cursor: 'pointer',
-            whiteSpace: 'nowrap', transition: 'all 0.2s', flexShrink: 0
-          }}>{cat}</button>
+          <button key={cat} onClick={() => setActiveCategory(cat)} aria-pressed={activeCategory === cat}>
+            {cat}
+          </button>
         ))}
       </div>
 
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#9ca3af' }}>불러오는 중...</div>
+      {postId && <a className="mili-action" href="/benefits">전체 목록 보기</a>}
+      {failed && <button className="mili-action" disabled={loading} onClick={() => read(posts.length)}>조회 실패 · 다시 시도</button>}
+      {failed && !posts.length ? null : !loading && postId && !posts.length ? <p>글을 찾을 수 없거나 읽을 권한이 없습니다.</p> : loading && !posts.length ? (
+        <div className="mili-empty">불러오는 중...</div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#9ca3af', fontSize: '14px' }}>
+        <div className="mili-empty">
           아직 작성된 혜택 정보가 없습니다
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="mili-cards">
           {filtered.map(p => {
-            const authorName = p.profiles?.nickname || p.profiles?.display_name || '익명'
-            const isAdmin = profile?.nickname === '관리자' || profile?.display_name === '관리자'
+            const author = p.profiles
             return (
-              <article key={p.id} style={{
-                background: '#fff', borderRadius: '16px', border: '1px solid #f1f5f9',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.02)', overflow: 'hidden'
-              }}>
-                {/* 헤더 */}
-                <div style={{ padding: '16px 16px 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '50%',
-                    background: p.profiles?.avatar_url ? `url(${p.profiles.avatar_url}) center/cover` : '#e2e8f0',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
-                  }}>
-                    {!p.profiles?.avatar_url && <RankIcon level={p.profiles?.rank_level || 1} branch={p.profiles?.branch || 'army'} size={24} />}
-                  </div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>{authorName}</div>
-                      {p.profiles?.branch && (
-                        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 500 }}>
-                          ({BRANCHES.find(b => b.value === p.profiles.branch)?.label} · {RANKS.find(r => r.value === p.profiles.rank_level)?.label})
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#9ca3af' }}>{formatTimeAgo(p.created_at)}</div>
-                  </div>
-                  {p.category && (
-                    <span style={{
-                      marginLeft: 'auto', fontSize: '10px', fontWeight: 700, padding: '4px 8px', borderRadius: '8px',
-                      background: `${categoryColors[p.category] || '#6b7280'}15`,
-                      color: categoryColors[p.category] || '#6b7280',
-                    }}>{p.category}</span>
-                  )}
-                  <div style={{ display: 'flex', gap: '4px', marginLeft: '4px' }}>
-                    {(user?.id === p.user_id || isAdmin) && (
+              <article key={p.id}>
+                <PostByline
+                  name={author?.nickname || '익명'} avatar={author?.avatar_url}
+                  branch={author?.branch} rank={author?.rank_level}
+                  showRank
+                  time={formatTimeAgo(p.created_at)}
+                  label={p.category} color={p.category ? categoryColors[p.category] : undefined}
+                >
+                  {(user?.id === p.user_id || isAdminUser) && (
+                    <div className="post-tools">
                       <button onClick={() => {
                         setEditingPostId(p.id)
                         setEditTitle(p.title)
                         setEditBody(p.body)
                         setEditCategory(p.category || 'PX핫템')
-                      }} style={{
-                        border: '1px solid #e2e8f0', background: '#fff', fontSize: '11px',
-                        color: '#64748b', cursor: 'pointer', padding: '4px 8px', borderRadius: '4px'
                       }}>수정</button>
-                    )}
-                    {(user?.id === p.user_id || isAdmin || p.profiles?.nickname === '관리자') && (
-                      <button onClick={() => handleDeletePost(p.id)} style={{
-                        border: 'none', background: '#fee2e2', fontSize: '11px',
-                        color: '#ef4444', cursor: 'pointer', padding: '4px 8px', borderRadius: '4px'
-                      }}>삭제</button>
-                    )}
-                  </div>
-                </div>
+                      <button onClick={() => handleDeletePost(p.id)}>삭제</button>
+                    </div>
+                  )}
+                </PostByline>
 
                 {/* 본문 */}
                 {editingPostId === p.id ? (
-                  <div style={{ padding: '4px 16px 12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div className="post-body" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <select
                         value={editCategory}
                         onChange={e => setEditCategory(e.target.value)}
-                        style={{ padding: '8px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                        style={{ padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px' }}
                       >
                         {CATEGORIES.filter(c => c !== '전체').map(c => <option key={c} value={c}>{c}</option>)}
                       </select>
                       <input
                         type="text" value={editTitle} onChange={e => setEditTitle(e.target.value)}
-                        style={{ flex: 1, padding: '8px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px' }}
+                        style={{ flex: 1, padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px' }}
                       />
                     </div>
                     <textarea
                       value={editBody}
                       onChange={e => setEditBody(e.target.value)}
-                      style={{ width: '100%', boxSizing: 'border-box', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', resize: 'vertical', minHeight: '100px' }}
+                      style={{ width: '100%', boxSizing: 'border-box', padding: '4px', border: '1px solid #cbd5e1', borderRadius: '8px', resize: 'vertical', minHeight: '100px' }}
                     />
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                      <button onClick={() => setEditingPostId(null)} style={{ padding: '6px 12px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', fontSize: '12px', cursor: 'pointer' }}>취소</button>
-                      <button onClick={() => handleEditSave(p.id)} style={{ padding: '6px 12px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', fontSize: '12px', cursor: 'pointer' }}>저장</button>
+                      <button onClick={() => setEditingPostId(null)} className="mili-minor" style={{ padding: '4px 6px', border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '8px', cursor: 'pointer' }}>취소</button>
+                      <button onClick={() => handleEditSave(p.id)} className="mili-minor" style={{ padding: '4px 6px', border: 'none', background: '#10b981', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>저장</button>
                     </div>
                   </div>
                 ) : (
-                  <div style={{ padding: '4px 16px 12px' }}>
-                    <h3 style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>{p.title}</h3>
-                    <p style={{ margin: 0, fontSize: '13px', color: '#475569', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{p.body}</p>
+                  <div className="post-body">
+                    <h3 style={{ color: '#0f172a' }}>{p.title}</h3>
+                    <p style={{ margin: 0, color: '#475569', whiteSpace: 'pre-wrap' }}>{p.body}</p>
                   </div>
                 )}
 
                 {/* 첨부 이미지 (가장 아래 배치) */}
                 {p.image_url && (
                   <div style={{ width: '100%', background: '#f8fafc', display: 'flex', justifyContent: 'center' }}>
-                    <img src={p.image_url} alt="첨부" style={{ width: '100%', maxHeight: '400px', objectFit: 'contain' }} />
+                    <NextImage unoptimized width={1024} height={768} src={p.image_url} alt="첨부" style={{ width: '100%', height: 'auto', maxHeight: '400px', objectFit: 'contain' }} />
                   </div>
                 )}
 
                 {/* 액션 바: 왼쪽 그룹(좋아요, 찜, 댓글) / 오른쪽 그룹(공유) */}
-                <div style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px',
-                  borderTop: '1px solid #f1f5f9'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <button onClick={() => toggleLike(p)} style={{
-                      border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                      color: p.isLiked ? '#ef4444' : '#64748b', fontSize: '13px', fontWeight: 600, padding: 0
-                    }}>
-                      <span>{p.isLiked ? '❤️' : '🤍'}</span> {p.likes_count}
-                    </button>
-                    <button onClick={() => toggleBookmark(p)} style={{
-                      border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                      color: p.isBookmarked ? '#8b5cf6' : '#64748b', fontSize: '13px', fontWeight: 600, padding: 0
-                    }}>
-                      <span>{p.isBookmarked ? '🔖' : '📑'}</span>
-                    </button>
-                    <button onClick={() => toggleComments(p)} style={{
-                      border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                      color: '#64748b', fontSize: '13px', fontWeight: 600, padding: 0
-                    }}>
-                      <span>💬</span> {p.comments_count}
-                    </button>
-                  </div>
-                  <button onClick={() => handleShare(p)} style={{
+                <div className="post-actions">
+                  <button onClick={() => toggleLike(p)} style={{
                     border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
-                    color: '#64748b', fontSize: '13px', fontWeight: 600, padding: 0
+                    color: p.isLiked ? '#ef4444' : '#64748b', padding: 0
+                  }}>
+                    <span>{p.isLiked ? '❤️' : '🤍'}</span> {p.likes_count}
+                  </button>
+                  <button onClick={() => toggleBookmark(p)} style={{
+                    border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                    color: p.isBookmarked ? '#8b5cf6' : '#64748b', padding: 0
+                  }}>
+                    <span>{p.isBookmarked ? '🔖' : '📑'}</span>
+                  </button>
+                  <button onClick={() => toggleComments(p)} style={{
+                    border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                    color: '#64748b', padding: 0
+                  }}>
+                    <span>💬</span> {p.comments_count}
+                  </button>
+                  <button className="post-share" onClick={() => handleShare(p)} style={{
+                    border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px',
+                    color: '#64748b', padding: 0
                   }}>
                     🔗 공유
                   </button>
@@ -474,41 +384,40 @@ export default function BenefitsPage() {
 
                 {/* 댓글 영역 */}
                 {p.showComments && (
-                  <div style={{ background: '#f8fafc', padding: '12px 16px', borderTop: '1px solid #f1f5f9' }}>
+                  <div className="post-comments">
                     {p.commentsList?.map(c => (
-                      <div key={c.id} style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+                      <div key={c.id} className="post-comment">
                         <div style={{
                           width: '28px', height: '28px', borderRadius: '50%', flexShrink: 0,
                           background: c.profiles?.avatar_url ? `url(${c.profiles.avatar_url}) center/cover` : '#e2e8f0',
                           display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}>
-                          {!c.profiles?.avatar_url && <RankIcon level={c.profiles?.rank_level || 1} branch={c.profiles?.branch || 'army'} size={18} />}
+                          {!c.profiles?.avatar_url && <RankIcon level={(c.profiles?.rank_level || 1) as RankLevel} branch={(c.profiles?.branch || 'army') as Branch} size={18} />}
                         </div>
                         <div style={{ flex: 1 }}>
                           <div style={{ display: 'flex', gap: '6px', alignItems: 'baseline' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>
-                              {c.profiles?.nickname || c.profiles?.display_name || '사용자'}
+                            <span className="mili-author" style={{ color: '#0f172a' }}>
+                              {c.profiles?.nickname || '사용자'}
                             </span>
-                            <span style={{ fontSize: '10px', color: '#9ca3af' }}>{formatTimeAgo(c.created_at)}</span>
+                            <span className="mili-meta" style={{ color: '#526075' }}>{formatTimeAgo(c.created_at)}</span>
                           </div>
-                          <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>{c.body}</div>
+                          <div className="mili-copy" style={{ color: '#475569', marginTop: '2px' }}>{c.body}</div>
                         </div>
                       </div>
                     ))}
-                    <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                       <input
                         type="text" placeholder="댓글을 남겨보세요..."
                         value={commentInput[p.id] || ''}
                         onChange={(e) => setCommentInput(prev => ({ ...prev, [p.id]: e.target.value }))}
                         onKeyDown={(e) => { if (e.key === 'Enter') submitComment(p) }}
                         style={{
-                          flex: 1, padding: '8px 12px', borderRadius: '16px', border: '1px solid #e2e8f0',
-                          fontSize: '13px', outline: 'none'
+                          flex: 1, padding: '4px 6px', borderRadius: '16px', border: '1px solid #e2e8f0', outline: 'none'
                         }}
                       />
-                      <button onClick={() => submitComment(p)} style={{
-                        padding: '6px 14px', borderRadius: '16px', border: 'none',
-                        background: '#0f172a', color: '#fff', fontSize: '12px', fontWeight: 600, cursor: 'pointer'
+                      <button onClick={() => submitComment(p)} className="mili-minor" style={{
+                        padding: '4px 7px', borderRadius: '16px', border: 'none',
+                        background: '#0f172a', color: '#fff', cursor: 'pointer'
                       }}>등록</button>
                     </div>
                   </div>
@@ -519,21 +428,22 @@ export default function BenefitsPage() {
         </div>
       )}
 
+      {more && !failed && <button className="mili-action" disabled={loading} onClick={() => read(posts.length)}>더 보기</button>}
       {/* 작성 모달 */}
       {showModal && (
-        <div style={{
+        <div role="dialog" aria-modal="true" aria-label="글쓰기" style={{
           position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)',
           zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
         }}>
           <div style={{
             background: '#fff', width: '100%', maxWidth: '400px', borderRadius: '24px',
-            padding: '24px', paddingBottom: '32px'
+            padding: 'var(--dialog-padding)', paddingBottom: '35.2px'
           }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: '18px', fontWeight: 800 }}>새 혜택 정보 공유</h3>
+            <h3 className="mili-title" style={{ margin: '0 0 16px' }}>새 혜택 정보 공유</h3>
 
             <select value={newCategory} onChange={e => setNewCategory(e.target.value)} style={{
-              width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0',
-              marginBottom: '12px', fontSize: '14px', outline: 'none', background: '#fafbff'
+              width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0',
+              marginBottom: '12px', outline: 'none', background: '#fafbff'
             }}>
               {CATEGORIES.filter(c => c !== '전체').map(c => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -541,22 +451,22 @@ export default function BenefitsPage() {
             <input
               type="text" placeholder="제목을 입력하세요" value={newTitle} onChange={e => setNewTitle(e.target.value)}
               style={{
-                width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0',
-                marginBottom: '12px', fontSize: '14px', outline: 'none', boxSizing: 'border-box'
+                width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0',
+                marginBottom: '12px', outline: 'none', boxSizing: 'border-box'
               }}
             />
 
             <textarea
               placeholder="내용을 자세히 작성해주세요" value={newBody} onChange={e => setNewBody(e.target.value)}
               style={{
-                width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0',
-                marginBottom: '12px', fontSize: '14px', height: '100px', resize: 'none', outline: 'none', boxSizing: 'border-box'
+                width: '100%', padding: '6px', borderRadius: '12px', border: '1px solid #e2e8f0',
+                marginBottom: '12px', height: '100px', resize: 'none', outline: 'none', boxSizing: 'border-box'
               }}
             />
 
             {newImage ? (
               <div style={{ position: 'relative', marginBottom: '16px' }}>
-                <img src={newImage} alt="Preview" style={{ width: '100%', borderRadius: '12px', maxHeight: '160px', objectFit: 'cover' }} />
+                <NextImage unoptimized width={1024} height={768} src={newImage} alt="Preview" style={{ width: '100%', height: 'auto', borderRadius: '12px', maxHeight: '160px', objectFit: 'cover' }} />
                 <button onClick={() => setNewImage('')} style={{
                   position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.5)',
                   color: '#fff', border: 'none', borderRadius: '50%', width: '28px', height: '28px', cursor: 'pointer'
@@ -565,21 +475,21 @@ export default function BenefitsPage() {
             ) : (
               <div style={{ marginBottom: '16px' }}>
                 <input type="file" accept="image/*" id="hidden-file-input" style={{ display: 'none' }} onChange={handleImageChange} ref={fileInputRef} />
-                <button onClick={() => fileInputRef.current?.click()} style={{
-                  width: '100%', padding: '12px', borderRadius: '12px', border: '1px dashed #cbd5e1',
-                  background: '#f8fafc', color: '#64748b', fontSize: '13px', cursor: 'pointer'
+                <button onClick={() => fileInputRef.current?.click()} className="mili-button" style={{
+                  width: '100%', padding: '6px', borderRadius: '12px', border: '1px dashed #cbd5e1',
+                  background: '#f8fafc', color: '#64748b', cursor: 'pointer'
                 }}>📸 사진 첨부 (선택)</button>
               </div>
             )}
 
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button disabled={isSubmitting} onClick={() => setShowModal(false)} style={{
-                flex: 1, padding: '14px', border: 'none', borderRadius: '12px',
-                background: '#f1f5f9', color: '#64748b', fontWeight: 600, cursor: 'pointer'
+              <button disabled={isSubmitting} onClick={() => setShowModal(false)} className="mili-button" style={{
+                flex: 1, padding: '7px', border: 'none', borderRadius: '12px',
+                background: '#f1f5f9', color: '#64748b', cursor: 'pointer'
               }}>취소</button>
-              <button disabled={isSubmitting} onClick={handleCreatePost} style={{
-                flex: 1, padding: '14px', border: 'none', borderRadius: '12px',
-                background: '#0f172a', color: '#fff', fontWeight: 600, cursor: 'pointer'
+              <button disabled={isSubmitting} onClick={handleCreatePost} className="mili-button" style={{
+                flex: 1, padding: '7px', border: 'none', borderRadius: '12px',
+                background: '#0f172a', color: '#fff', cursor: 'pointer'
               }}>{isSubmitting ? '업로드...' : '등록하기'}</button>
             </div>
           </div>
@@ -588,10 +498,9 @@ export default function BenefitsPage() {
 
       {/* 포인트 토스트 */}
       {pointToast && (
-        <div style={{
+        <div className="mili-item" style={{
           position: 'fixed', bottom: '80px', left: '50%', transform: 'translateX(-50%)',
-          background: '#0f172a', color: '#fff', padding: '10px 20px', borderRadius: '12px',
-          fontSize: '13px', fontWeight: 700, zIndex: 100,
+          background: '#0f172a', color: '#fff', padding: '5px 10px', borderRadius: '12px', zIndex: 100,
           boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
           animation: 'fadeIn 0.3s ease',
         }}>

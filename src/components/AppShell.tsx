@@ -3,6 +3,7 @@ import React, { useEffect, useState, useMemo } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
 import BottomNav from '@/components/BottomNav'
+import SoldierPortrait from '@/components/SoldierPortrait'
 import RankIcon, { type Branch, type RankLevel } from '@/components/RankIcon'
 import { calcAutoRank, RANK_LABELS } from '@/lib/rankUtils'
 
@@ -16,14 +17,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const isCallback = pathname.startsWith('/auth/')
     const isMarket = pathname === '/market'
 
+    // 인증 게이트. router.replace 라는 외부 시스템 호출과 통과 여부(checked)를 함께 결정하므로
+    // effect 가 구조적으로 맞다. checked 는 한 번 true 가 되면 유지되는 sticky 값이라
+    // 렌더 중 파생 계산으로 바꾸면 세션이 끊길 때 리다이렉트 도중 화면이 스플래시로 되돌아가는 등
+    // 동작이 달라진다. 그래서 규칙을 끄고 현재 흐름을 유지한다.
     useEffect(() => {
         if (loading) return
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (isOnboarding || isCallback) { setChecked(true); return }
-        
+
         const isLoggedIn = !!user || isGuest
-        const isFullyOnboarded = isGuest || (user && profile?.privacy_policy_agreed)
+        const isFullyOnboarded = (isGuest && !!profile) || (user && profile?.privacy_policy_agreed)
         
         if (!isLoggedIn || !isFullyOnboarded) {
+            const target = window.location.pathname + window.location.search
+            if (target !== '/') sessionStorage.setItem('mili_return', target)
             router.replace('/onboarding')
             return
         }
@@ -50,9 +58,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             nickname: profile.nickname || '',
             avatar_url: profile.avatar_url || '',
             branch,
-            rank: autoRank as RankLevel,
+            rank: (profile.rankOverride ?? autoRank) as RankLevel,
             userType,
-            typeLabel: typeLabelMap[userType] || ''
+            typeLabel: profile.relationship || typeLabelMap[userType] || ''
         }
     }, [profile])
 
@@ -69,40 +77,39 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
     if (isOnboarding || isCallback) return <>{children}</>
 
+    if (!profile || (!isGuest && (!user || !profile.privacy_policy_agreed))) return null
+
     const branchColor = headerProfile ? ({
         army: '#2d5016', navy: '#1a365d', airforce: '#4a1d96', marines: '#991b1b', katusa: '#967117'
     }[headerProfile.branch]) : '#0f172a'
 
     return (
-        <div style={{ minHeight: '100dvh', height: isMarket ? '100dvh' : undefined, paddingBottom: isMarket ? '64px' : undefined, display: 'flex', flexDirection: 'column', background: '#f0f4ff' }}>
+        <div style={{ minHeight: '100dvh', height: isMarket ? '100dvh' : undefined, paddingBottom: isMarket ? 'var(--nav-height)' : undefined, display: 'flex', flexDirection: 'column', background: '#f0f4ff' }}>
             <header style={{
                 position: 'sticky', top: 0, zIndex: 40,
                 flexShrink: 0,
                 background: '#ffffff', borderBottom: '1px solid #e5e7eb',
-                padding: '10px 16px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: '5px 8px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
             }}>
-                <h1 style={{
-                    margin: 0, fontSize: '18px', fontWeight: 700,
-                    color: '#0f172a', letterSpacing: '-0.02em',
-                }}>슬기로운 병영생활</h1>
+                <h1 className="mili-brand">
+                    <SoldierPortrait className="mili-brand-icon" size={44} />
+                    슬기로운 병영생활
+                </h1>
 
                 {headerProfile && headerProfile.name ? (
-                    <div 
+                    <button aria-label="내 프로필 열기"
                         onClick={() => router.push('/mypage')}
                         style={{
-                        display: 'flex', alignItems: 'center', gap: '6px',
-                        padding: '4px 10px 4px 6px',
+                        display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, maxWidth: '40%',
+                        padding: '3px 5px 3px 4px',
                         background: `${branchColor}0a`, borderRadius: '20px',
                         border: `1px solid ${branchColor}18`,
                         cursor: 'pointer',
                         position: 'relative',
                     }}>
                         {headerProfile.avatar_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={headerProfile.avatar_url} alt="" style={{
-                                width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover',
-                            }} />
+                            <SoldierPortrait className="mili-profile-icon" size={22} avatar={headerProfile.avatar_url} />
                         ) : (
                             <RankIcon 
                                 level={headerProfile.userType === 'soldier' ? headerProfile.rank : 1} 
@@ -110,7 +117,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 size={22} 
                             />
                         )}
-                        <span style={{ fontSize: '12px', fontWeight: 700, color: branchColor }}>
+                        <span style={{ fontSize: '14px', fontWeight: 700, color: branchColor, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {headerProfile.nickname || (
                                 headerProfile.userType === 'soldier' 
                                 ? `${RANK_LABELS[headerProfile.rank]} ${headerProfile.name}`
@@ -127,14 +134,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                 border: '2px solid #fff',
                             }}>{pendingRequests > 9 ? '9+' : pendingRequests}</span>
                         )}
-                    </div>
+                    </button>
                 ) : (
                     <button
                         onClick={() => router.push('/onboarding')}
                         style={{
-                            fontSize: '12px', fontWeight: 700, color: '#2d5016',
+                            fontSize: '14px', fontWeight: 700, color: '#2d5016',
                             background: '#2d50160a', border: '1px solid #2d501618',
-                            padding: '6px 12px', borderRadius: '20px', cursor: 'pointer',
+                            padding: '4px 6px', borderRadius: '20px', cursor: 'pointer',
                         }}
                     >
                         로그인
@@ -142,7 +149,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 )}
             </header>
 
-            <main style={{ flex: 1, minHeight: isMarket ? 0 : undefined, display: isMarket ? 'flex' : undefined, padding: isMarket ? 0 : '16px 16px 80px', maxWidth: '100%', overflowX: 'hidden' }}>
+            <main className={isMarket ? 'market-content' : 'menu-content'}>
                 {children}
             </main>
 

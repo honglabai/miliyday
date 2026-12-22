@@ -1,11 +1,58 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test'
 
-test('D-Day calculator basic flow', async ({ page }) => {
-  await page.goto('http://localhost:3000/service');
-  await expect(page.locator('h2')).toHaveText(/복무기간/, { timeout: 10000 });
-  // input an enlistment date
-  await page.fill('input[type="date"]', '2024-08-15');
-  await page.selectOption('select', 'army');
-  await page.waitForTimeout(300);
-  await expect(page.locator('text=전역일')).toBeVisible();
-});
+test.beforeEach(async ({page}) => {
+  await page.route('https://*.supabase.co/**', route => route.fulfill({json:[]}))
+})
+
+test('가입 전에는 온보딩으로 이동한다', async ({page}) => {
+  await page.goto('/service')
+  await expect(page).toHaveURL(/onboarding/)
+  await expect(page.getByText('로그인 없이 비회원으로 체험하기')).toBeVisible()
+})
+
+test('홈과 상세가 08시 기준을 공유하고 가상 입력은 저장되지 않는다', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2025-07-01T07:59:59.900+09:00'))
+  await page.addInitScript(() => {
+    localStorage.setItem('mili_guest','true')
+    localStorage.setItem('mili_profile',JSON.stringify({name:'테스트',branch:'army',enlistDate:'2024-01-01'}))
+  })
+  await page.goto('/')
+  await expect(page.getByRole('timer')).toHaveText('0일 00:00:00.1')
+  await expect(page.getByText('99.9%')).toBeVisible()
+  await page.clock.setFixedTime(new Date('2025-07-01T08:00:00+09:00'))
+  await expect(page.getByRole('timer')).toHaveText('0일 00:00:00.0')
+  await expect(page.getByText('100%')).toBeVisible()
+  await page.getByText(/복무현황 자세히/).click()
+  await expect(page.getByRole('heading',{name:'복무현황'})).toBeVisible()
+  await page.getByText('전역일 계산기').click()
+  await page.getByLabel('가상 입대일').fill('2026-01-31')
+  await page.getByLabel('군종').selectOption('navy')
+  await expect(page.getByRole('timer')).toHaveCount(2)
+  await page.getByText('홈으로').click()
+  await expect(page.getByRole('timer')).toHaveCount(1)
+  await expect(page.getByRole('timer')).toHaveText('0일 00:00:00.0')
+  await expect(page.getByText('다음 진급')).toHaveCount(0)
+})
+
+test('가족 체험의 공개 닉네임과 관계를 재방문 후 복원한다', async ({page}) => {
+  await page.goto('/onboarding?invite=ABC')
+  await page.getByText('로그인 없이 비회원으로 체험하기').click()
+  await page.getByRole('button',{name:/가족/}).click()
+  await page.getByText('선택 완료').click()
+  await page.getByPlaceholder('이름을 입력하세요').fill('가상 이름')
+  await page.getByPlaceholder(/공개할 별명/).fill('달빛')
+  await page.getByText('부모',{exact:true}).click()
+  const code = page.getByPlaceholder(/초대코드가/)
+  await expect(code).toHaveValue('ABC')
+  await code.fill('xyz')
+  await page.waitForTimeout(2100)
+  await expect(code).toHaveValue('XYZ')
+  await page.getByRole('checkbox').nth(0).check()
+  await page.getByRole('checkbox').nth(1).check()
+  await page.getByRole('button',{name:'시작하기'}).click()
+  await expect(page.getByText(/용사와 연결해/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('달빛')).toBeVisible()
+  await page.getByRole('button',{name:'내 프로필 열기'}).press('Enter')
+  await expect(page.getByText('부모',{exact:true})).toBeVisible()
+})

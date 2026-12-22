@@ -67,45 +67,13 @@ export async function sendConnectionRequest(
 ): Promise<{ success: boolean; error?: string }> {
   const supabase = createClient()
 
-  // 이미 연동된 상태인지 확인
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('connected_soldier_id')
-    .eq('id', requesterId)
-    .single()
-
-  if (profile?.connected_soldier_id) {
-    return { success: false, error: '이미 다른 용사와 연동되어 있습니다. 연동을 해제한 후 다시 시도해주세요.' }
-  }
-
-  // 중복 pending 요청 확인
-  const { data: existing } = await supabase
-    .from('connection_requests')
-    .select('id, status')
-    .eq('requester_id', requesterId)
-    .eq('soldier_id', soldierId)
-    .in('status', ['pending'])
-    .single()
-
-  if (existing) {
-    return { success: false, error: '이미 해당 용사에게 연동 신청을 보냈습니다.' }
-  }
-
-  const { error } = await supabase
-    .from('connection_requests')
-    .insert({
-      requester_id: requesterId,
-      soldier_id: soldierId,
-      status: 'pending',
-      message: message || null,
-    })
-
-  if (error) {
-    console.error('Connection request error:', error)
-    if (error.code === '23505') {
-      return { success: false, error: '이미 해당 용사에게 신청한 기록이 있습니다.' }
-    }
-    return { success: false, error: '신청 중 오류가 발생했습니다.' }
+  if (!requesterId) return { success: false, error: '다시 로그인해 주세요.' }
+  const {data, error} = await supabase.rpc('request_connection', {
+    soldier: soldierId,
+    note: message || null,
+  })
+  if (error || !data) {
+    return { success: false, error: '신청하지 못했습니다. 진행 중인 연동 또는 신청을 확인해 주세요.' }
   }
   return { success: true }
 }
@@ -184,85 +152,24 @@ export async function acceptConnectionRequest(
   requestId: string,
   soldierId: string
 ): Promise<{ success: boolean; error?: string }> {
-  const supabase = createClient()
+  if (!soldierId) return { success: false }
+  return respond(requestId, true)
+}
 
-  // 요청 정보 조회
-  const { data: request, error: fetchError } = await supabase
-    .from('connection_requests')
-    .select('requester_id, soldier_id, status')
-    .eq('id', requestId)
-    .eq('soldier_id', soldierId)
-    .single()
+export async function rejectConnectionRequest(requestId: string, soldierId: string) {
+  if (!soldierId) return { success: false, error: '로그인이 필요합니다.' }
+  return respond(requestId, false)
+}
 
-  if (fetchError || !request) {
-    return { success: false, error: '요청을 찾을 수 없습니다.' }
-  }
-  if (request.status !== 'pending') {
-    return { success: false, error: '이미 처리된 요청입니다.' }
-  }
-
-  // 요청 수락
-  const { error: updateError } = await supabase
-    .from('connection_requests')
-    .update({ status: 'accepted', responded_at: new Date().toISOString() })
-    .eq('id', requestId)
-
-  if (updateError) {
-    console.error('Accept error:', updateError)
-    return { success: false, error: '수락 처리 중 오류가 발생했습니다.' }
-  }
-
-  // 신청자의 connected_soldier_id 업데이트
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({ connected_soldier_id: soldierId })
-    .eq('id', request.requester_id)
-
-  if (profileError) {
-    console.error('Profile update error:', profileError)
-    return { success: false, error: '프로필 연동 업데이트 중 오류가 발생했습니다.' }
-  }
-
+async function respond(id: string, accept: boolean) {
+  const { data, error } = await createClient().rpc('respond_connection', { request_id: id, accept })
+  if (error || !data) return { success: false, error: '처리하지 못했습니다. 신청 상태를 다시 확인해 주세요.' }
   return { success: true }
 }
 
-/**
- * 연동 신청 거절
- */
-export async function rejectConnectionRequest(
-  requestId: string,
-  soldierId: string
-): Promise<{ success: boolean; error?: string }> {
-  const supabase = createClient()
-  const { error } = await supabase
-    .from('connection_requests')
-    .update({ status: 'rejected', responded_at: new Date().toISOString() })
-    .eq('id', requestId)
-    .eq('soldier_id', soldierId)
-
-  if (error) {
-    console.error('Reject error:', error)
-    return { success: false, error: '거절 처리 중 오류가 발생했습니다.' }
-  }
-  return { success: true }
-}
-
-/**
- * 연동 해제 (비현역 사용자가 호출)
- */
-export async function disconnectSoldier(userId: string): Promise<{ success: boolean; error?: string }> {
-  const supabase = createClient()
-
-  // connected_soldier_id 초기화
-  const { error } = await supabase
-    .from('profiles')
-    .update({ connected_soldier_id: null })
-    .eq('id', userId)
-
-  if (error) {
-    console.error('Disconnect error:', error)
-    return { success: false, error: '연동 해제 중 오류가 발생했습니다.' }
-  }
+export async function disconnectSoldier(userId: string) {
+  const { data, error } = await createClient().rpc('disconnect_soldier')
+  if (!userId || error || !data) return { success: false, error: '연동 해제에 실패했습니다.' }
   return { success: true }
 }
 

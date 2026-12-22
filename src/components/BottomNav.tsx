@@ -65,7 +65,7 @@ export default function BottomNav() {
             style={{
                 position: 'fixed',
                 bottom: 0, left: 0, right: 0, zIndex: 50,
-                height: '64px',
+                height: 'var(--nav-height)',
                 background: 'rgba(255,255,255,0.95)',
                 backdropFilter: 'blur(12px)',
                 WebkitBackdropFilter: 'blur(12px)',
@@ -87,9 +87,9 @@ export default function BottomNav() {
                         style={{
                             display: 'flex', flexDirection: 'column',
                             alignItems: 'center', justifyContent: 'center',
-                            gap: '2px', flex: 1, padding: '6px 0',
+                            minHeight: 44, gap: '2px', flex: 1, minWidth: 0, padding: '4px 0',
                             textDecoration: 'none',
-                            color: isActive ? '#0f172a' : '#9ca3af',
+                            color: isActive ? '#0f172a' : '#526075',
                             WebkitTapHighlightColor: 'transparent',
                             cursor: 'pointer', transition: 'color 0.2s',
                         }}
@@ -105,9 +105,9 @@ export default function BottomNav() {
                             {item.icon}
                         </span>
                         <span style={{
-                            fontSize: '9px',
+                            fontSize: 'clamp(10px, 2.8vw, 12px)',
                             fontWeight: isActive ? 700 : 500,
-                            letterSpacing: '-0.01em', lineHeight: 1,
+                            letterSpacing: '-0.04em', lineHeight: 1.2, textAlign: 'center', overflowWrap: 'anywhere',
                         }}>
                             {item.label}
                         </span>
