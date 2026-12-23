@@ -1,7 +1,8 @@
 "use client"
 import React from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { useAuth } from './AuthProvider'
 
 interface NavItem {
     href: string
@@ -32,7 +33,7 @@ const navItems: NavItem[] = [
     {
         href: '/board',
         label: '커뮤니티',
-        matchPaths: ['/board'],
+        matchPaths: ['/board', '/benefits', '/share'],
         icon: <span style={{ fontSize: '20px', lineHeight: 1 }}>👥</span>,
     },
     {
@@ -41,23 +42,13 @@ const navItems: NavItem[] = [
         matchPaths: ['/market'],
         icon: <span style={{ fontSize: '20px', lineHeight: 1 }}>🛒</span>,
     },
-    {
-        href: '/benefits',
-        label: '슬병혜택',
-        matchPaths: ['/benefits'],
-        icon: <span style={{ fontSize: '20px', lineHeight: 1 }}>🎁</span>,
-    },
-    {
-        href: '/share',
-        label: '생활공유',
-        matchPaths: ['/share'],
-        icon: <span style={{ fontSize: '20px', lineHeight: 1 }}>📸</span>,
-    },
 ]
 
 
 export default function BottomNav() {
     const pathname = usePathname()
+    const router = useRouter()
+    const {user} = useAuth()
 
     return (
         <nav
@@ -84,6 +75,16 @@ export default function BottomNav() {
                     <Link
                         key={item.href}
                         href={item.href}
+                        onClick={event => {
+                            if (item.href !== '/board' || isActive || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                            try {
+                                const previous = sessionStorage.getItem('mili-community-tab:'+(user?.id ?? 'guest'))
+                                if (previous?.startsWith('/board?')) {
+                                    event.preventDefault()
+                                    router.push(previous,{scroll:false})
+                                }
+                            } catch { /* default link remains usable */ }
+                        }}
                         style={{
                             display: 'flex', flexDirection: 'column',
                             alignItems: 'center', justifyContent: 'center',

@@ -12,13 +12,15 @@ import {
   acceptConnectionRequest, rejectConnectionRequest, disconnectSoldier,
   type ConnectionRequest, type SoldierSearchResult
 } from '@/lib/connectionUtils'
-import type { PostRow } from '@/types/database'
+import type { FeedPostRow, PostRow } from '@/types/database'
+import { communityHref, type PostSection } from '@/lib/communityModel'
 
 /** 마이페이지 목록 쿼리가 실제로 select 하는 게시글 컬럼만 추린 타입. */
-type PostSummary = Pick<
+type BoardSummary = Pick<
   PostRow,
   'id' | 'title' | 'body' | 'category' | 'board_type' | 'created_at' | 'likes_count' | 'comments_count'
 >
+type PostSummary = BoardSummary & { section: PostSection }
 
 /**
  * post_bookmarks 조인 결과.
@@ -27,12 +29,25 @@ type PostSummary = Pick<
  */
 interface BookmarkRow {
   post_id: string
-  posts: PostSummary | PostSummary[] | null
+  posts: BoardSummary | BoardSummary[] | null
 }
 
-function firstPost(posts: BookmarkRow['posts']): PostSummary | null {
+function firstPost(posts: BookmarkRow['posts']): BoardSummary | null {
   if (!posts) return null
   return Array.isArray(posts) ? (posts[0] ?? null) : posts
+}
+
+function boardSummary(post: BoardSummary): PostSummary {
+  return {...post, section: post.board_type === 'benefits' ? 'benefits' : 'board'}
+}
+
+function feedSummary(post: FeedPostRow): PostSummary {
+  return {
+    id:post.id, section:'share', board_type:'share',
+    title:post.caption?.trim().split('\n')[0]?.slice(0,80) || '사진 공유',
+    body:post.caption || '', category:post.visibility === 'private' ? '나만보기' : post.visibility === 'public' ? '전체공개' : '지인만',
+    created_at:post.created_at, likes_count:post.likes ?? 0, comments_count:post.comments_count ?? 0,
+  }
 }
 
 function formatDate(d: Date) {
@@ -57,8 +72,8 @@ export default function MyPage() {
   const [inviteCount, setInviteCount] = useState(0)
   const [codeCopied, setCodeCopied] = useState(false)
 
-  const [myPosts, setMyPosts] = useState<PostSummary[]>([])
-  const [bookmarkedPosts, setBookmarkedPosts] = useState<PostSummary[]>([])
+  const [activity, setActivity] = useState<{userId:string; posts:PostSummary[]; bookmarks:PostSummary[]; error:boolean} | null>(null)
+  const [activityAttempt, setActivityAttempt] = useState(0)
   const [activeTab, setActiveTab] = useState<'info' | 'myPosts' | 'bookmarks'>('info')
   const [legalModal, setLegalModal] = useState<{ show: boolean, title: string, content: string }>({ show: false, title: '', content: '' })
 
@@ -246,7 +261,7 @@ export default function MyPage() {
   const accentColor = { army: '#2d5016', navy: '#1a365d', airforce: '#4a1d96', marines: '#991b1b', katusa: '#967117' }[branch]
   const promotionDates = useMemo(() => getPromotionDates(enlistDate, branch), [enlistDate, branch])
 
-  // Fetch MiliPoint data and Posts data
+  // Fetch MiliPoint data
   useEffect(() => {
     if (!user) return
     const fetchPointData = async () => {
@@ -259,31 +274,43 @@ export default function MyPage() {
       setMyInviteCode(code)
       setInviteCount(stats.count)
     }
+    fetchPointData()
+  }, [user])
+
+  useEffect(() => {
+    if (!user || activeTab === 'info') return
+    let active = true
     const fetchMyPostsData = async () => {
       const supabase = createClient()
-      const { data: mPosts } = await supabase
+      const [board, feed, saved] = await Promise.all([
+        supabase
         .from('posts')
         .select('id, title, body, category, board_type, created_at, likes_count, comments_count')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-      if (mPosts) setMyPosts(mPosts)
-
-      const { data: bPosts } = await supabase
+        .in('board_type', ['military_board','benefits'])
+        .order('created_at', { ascending: false }),
+        supabase.rpc('visible_feed').select('id,caption,visibility,created_at,likes,comments_count')
+          .eq('user_id',user.id).order('created_at',{ascending:false}),
+        supabase
         .from('post_bookmarks')
         .select('post_id, posts(id, title, body, category, board_type, created_at, likes_count, comments_count)')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-      if (bPosts) {
-        setBookmarkedPosts(
-          (bPosts as unknown as BookmarkRow[])
+        .order('created_at', { ascending: false }),
+      ])
+      if (!active) return
+      const posts = [...((board.data ?? []) as BoardSummary[]).map(boardSummary), ...((feed.data ?? []) as unknown as FeedPostRow[]).map(feedSummary)]
+        .sort((a,b) => Date.parse(b.created_at)-Date.parse(a.created_at) || b.id.localeCompare(a.id))
+      const bookmarks = ((saved.data ?? []) as unknown as BookmarkRow[])
             .map(b => firstPost(b.posts))
-            .filter((p): p is PostSummary => Boolean(p))
-        )
-      }
+            .filter((p): p is BoardSummary => !!p && ['military_board','benefits'].includes(p.board_type))
+            .map(boardSummary)
+      setActivity({userId:user.id,posts,bookmarks,error:!!(board.error || feed.error || saved.error)})
     }
-    fetchPointData()
-    fetchMyPostsData()
-  }, [user])
+    const refresh = () => { if (!document.hidden) void fetchMyPostsData() }
+    void fetchMyPostsData()
+    document.addEventListener('visibilitychange',refresh)
+    return () => { active = false; document.removeEventListener('visibilitychange',refresh) }
+  }, [user,activeTab,activityAttempt])
 
   // Load connection data
   useEffect(() => {
@@ -399,7 +426,8 @@ export default function MyPage() {
     }
   }
 
-  const listedPosts = activeTab === 'myPosts' ? myPosts : bookmarkedPosts
+  const currentActivity = activity?.userId === user?.id ? activity : null
+  const listedPosts = (activeTab === 'myPosts' ? currentActivity?.posts : currentActivity?.bookmarks) ?? []
   const MENU_ITEMS = [
     { icon: '💰', label: '포인트 내역', desc: '적립/사용 내역 확인', href: '/points' },
     { icon: '📜', label: '이용약관', desc: '서비스 이용약관 확인', action: () => setLegalModal({ show: true, title: '이용약관', content: TERMS_OF_SERVICE }) },
@@ -1164,15 +1192,16 @@ export default function MyPage() {
           <h3>
             {activeTab === 'myPosts' ? '📝 내가 쓴 글' : '❤️ 찜한 글'}
           </h3>
-          {!listedPosts.length ? (
+          {currentActivity?.error && <button className="mili-action" onClick={() => setActivityAttempt(n=>n+1)}>일부 글 조회 실패 · 다시 시도</button>}
+          {!currentActivity && user ? <div className="mili-empty">불러오는 중…</div> : !listedPosts.length ? (
             <div className="mili-empty">
               {activeTab === 'myPosts' ? '작성한 글이 없습니다' : '찜한 게시글이 없습니다.'}
             </div>
           ) : listedPosts.map(p => (
-            <button key={p.id} className="profile-post" onClick={() => router.push(p.board_type === 'benefits' ? '/benefits' : '/board')}>
+            <button key={p.section+':'+p.id} className="profile-post" onClick={() => router.push(communityHref(p.section,p.id))}>
               <span className="profile-post-meta">
                 <b style={{ color: accentColor, background: `${accentColor}15`, padding: '3px 4px', borderRadius: '6px' }}>
-                  {p.board_type === 'benefits' ? '슬병혜택' : '커뮤니티'}
+                  {p.section === 'share' ? '생활공유' : p.section === 'benefits' ? '혜택' : '소통'}
                 </b>
                 <span>{p.category}</span>
                 <time style={{ marginLeft: 'auto' }}>{formatDate(new Date(p.created_at))}</time>
