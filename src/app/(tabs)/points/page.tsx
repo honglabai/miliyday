@@ -80,7 +80,7 @@ export default function PointsPage() {
           marginTop: 'var(--card-gap)', padding: 'var(--subcard-padding)', borderRadius: '12px',
           background: 'rgba(255,255,255,0.1)',
         }}>
-          <div>💡 꿀팁 작성: <strong>+50P</strong> (일 3회)</div>
+          <div>💡 소통·혜택 글 작성: <strong>+50P</strong> (합산 일 3회)</div>
           <div>📸 생활공유: <strong>+30P</strong> (일 3회)</div>
           <div>🤝 초대 가입: 초대자 <strong>+1,000P</strong> / 가입자 <strong>+2,000P</strong></div>
         </div>

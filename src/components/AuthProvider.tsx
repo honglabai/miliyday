@@ -288,6 +288,14 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         }
         sessionStorage.removeItem('mili_invite')
         sessionStorage.removeItem('mili_return')
+        // Community navigation stores only per-account URLs and scroll offsets.
+        const communityAccount = user?.id ?? 'guest'
+        sessionStorage.removeItem('mili-community-tab:' + communityAccount)
+        for (const key of Object.keys(sessionStorage)) {
+            if (key.startsWith('mili-community-position:' + JSON.stringify([communityAccount]).slice(0, -1) + ',')) {
+                sessionStorage.removeItem(key)
+            }
+        }
         setConnectedSoldier(null)
         setPendingRequests(0)
         localStorage.removeItem('mili_guest')

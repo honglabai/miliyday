@@ -33,7 +33,7 @@ test('320·390·768px와 큰 글자에서 메뉴와 프로필이 겹치지 않�
     for (const size of ['100%','200%']) {
       await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
       const links = page.locator('nav a')
-      await expect(links).toHaveCount(7)
+      await expect(links).toHaveCount(5)
       await expect(page.locator('header')).toHaveCSS('height', '55px')
       await expect(logo).toHaveCSS('height', '44px')
       const brand = await page.locator('header h1').boundingBox()
@@ -121,23 +121,23 @@ test('사진을 열지 못하면 병사 아이콘으로 대체하고 시계 갱�
 test('동일 작성 시각 51건을 20건씩 읽고 실패한 페이지를 재시도한다', async ({page}) => {
   await guest(page)
   let retry = true
-  const calls:number[] = []
+  const calls:string[] = []
   await page.route('https://*.supabase.co/**', async route => {
     const params = new URL(route.request().url()).searchParams
-    const offset = Number(params.get('offset'))
-    calls.push(offset)
-    if (offset === 20 && retry) { retry=false; return route.fulfill({status:400,json:{message:'fixture'}}) }
-    const json = Array.from({length:51},(_,i) => ({id:String(100-i),title:'검사 글 '+i,body:'본문',created_at:'2026-01-01T00:00:00Z'}))
-    await route.fulfill({json:json.slice(offset,offset+Number(params.get('limit')))})
+    const cursor = params.get('or')?.match(/id\.lt\.([^),]+)/)?.[1] ?? ''
+    calls.push(cursor)
+    if (cursor === '081' && retry) { retry=false; return route.fulfill({status:400,json:{message:'fixture'}}) }
+    const json = Array.from({length:51},(_,i) => ({id:String(100-i).padStart(3,'0'),title:'검사 글 '+i,body:'본문',board_type:'military_board',created_at:'2026-01-01T00:00:00Z'}))
+    await route.fulfill({json:json.filter(row=>!cursor || row.id<cursor).slice(0,Number(params.get('limit')))})
   })
-  await page.goto('/board')
+  await page.goto('/board?section=board')
   await expect(page.locator('article')).toHaveCount(20)
-  await page.getByText('더 보기').click()
-  await page.getByText(/조회 실패/).click()
+  await page.getByRole('button',{name:'더 보기',exact:true}).click()
+  await page.getByRole('button',{name:/조회 실패/}).click()
   await expect(page.locator('article')).toHaveCount(40)
-  await page.getByText('더 보기').click()
+  await page.getByRole('button',{name:'더 보기',exact:true}).click()
   await expect(page.locator('article')).toHaveCount(51)
-  expect(calls).toEqual([0,20,20,40])
+  expect(calls).toEqual(['','081','081','061'])
 })
 
 test('글 저장 실패 후 입력을 유지하고 보상 실패 시 재등록하지 않는다', async ({page}) => {
@@ -150,7 +150,7 @@ test('글 저장 실패 후 입력을 유지하고 보상 실패 시 재등록�
     await route.fulfill({json:{id:'post',...route.request().postDataJSON(),created_at:new Date().toISOString()}})
   })
   await page.route('**/rpc/earn_content_reward', r => r.fulfill({status:400,json:{}}))
-  await page.goto('/board')
+  await page.goto('/board?section=board')
   await page.getByText(/글쓰기/).click()
   await page.getByPlaceholder('제목을 입력하세요').fill('가상 제목')
   await page.getByPlaceholder(/내용을 자세히/).fill('작성 중')
@@ -162,11 +162,148 @@ test('글 저장 실패 후 입력을 유지하고 보상 실패 시 재등록�
   expect(posts).toBe(2)
 })
 
+test('통합 최신순은 두 원본의 같은 ID와 동일 시각 54건을 보존하고 한쪽 실패를 복구한다', async ({page}) => {
+  await guest(page)
+  const timestamp = '2026-12-01T00:00:00.123456+00:00'
+  const ids = Array.from({length:27},(_,i)=>String(100-i).padStart(3,'0'))
+  const boards = ids.map((id,i)=>({id,board_type:i%2?'benefits':'military_board',title:'게시 '+id,body:'본문',created_at:timestamp}))
+  const feeds = ids.map(id=>({id,caption:'공유 '+id,visibility:'public',created_at:timestamp}))
+  let fail = true
+  const read = async (route: import('@playwright/test').Route, data: typeof boards | typeof feeds) => {
+    const query = new URL(route.request().url()).searchParams
+    if (query.get('category')==='eq.공지사항') return route.fulfill({json:[]})
+    const cursor = query.get('or')?.match(/id\.lt\.([^),]+)/)?.[1]
+    return route.fulfill({json:data.filter(row=>!cursor || row.id<cursor).slice(0,20)})
+  }
+  await page.route('**/rest/v1/posts?*',route=>read(route,boards))
+  await page.route('**/rpc/visible_feed**',route=>{
+    if (fail) {fail=false;return route.fulfill({status:503,json:{message:'fixture'}})}
+    return read(route,feeds)
+  })
+  await page.goto('/board')
+  await expect(page.locator('article')).toHaveCount(20)
+  await page.getByRole('button',{name:/조회 실패/}).click()
+  await expect(page.locator('article')).toHaveCount(40)
+  await page.getByRole('button',{name:'더 보기',exact:true}).click()
+  await expect(page.locator('article')).toHaveCount(54)
+  const keys = await page.locator('article').evaluateAll(items=>items.map(item=>item.getAttribute('data-post-key')!))
+  expect(new Set(keys).size).toBe(54)
+  expect(keys[0]).toBe('board:100')
+  expect(keys[1]).toBe('share:100')
+  expect(keys.map(key=>key.split(':')[1])).toEqual(ids.flatMap(id=>[id,id]))
+  await page.setViewportSize({width:320,height:844})
+  const tabs = page.locator('.community-tabs button')
+  await expect(tabs).toHaveCount(4)
+  const boxes = await tabs.evaluateAll(items=>items.map(item=>({left:item.getBoundingClientRect().left,right:item.getBoundingClientRect().right})))
+  expect(boxes.every(box=>box.left>=0&&box.right<=320)).toBe(true)
+})
+
+test('기존 생활공유 주소의 비공개 글을 타인에게 노출하지 않고 내 글과 포인트 보상을 연결한다', async ({page}) => {
+  await member(page)
+  const privateItem = {id:'private-id',user_id:profile.id,visibility:'private',caption:'나만의 기록',created_at:'2026-12-01T00:00:00Z'}
+  const rewards: unknown[] = []
+  let saved = 0
+  await page.route('**/rpc/visible_feed**',route=>{
+    const query = new URL(route.request().url()).searchParams
+    if (query.get('id')==='eq.other-id') return route.fulfill({json:[{...privateItem,id:'other-id',user_id:'stranger',caption:'타인 비공개 기록'}]})
+    return route.fulfill({json:[privateItem]})
+  })
+  await page.route('**/rest/v1/feed_posts?*',route=>{
+    if (route.request().method()!=='POST') return route.fulfill({json:null})
+    saved++
+    return route.fulfill({json:{...route.request().postDataJSON(),created_at:'2026-12-01T00:00:00Z'}})
+  })
+  await page.route('**/rpc/earn_content_reward',route=>{
+    rewards.push(route.request().postDataJSON())
+    return route.fulfill({json:{earned:true,points:30,remaining:2}})
+  })
+  await page.goto('/share?post=other-id')
+  await expect(page.getByText('글을 찾을 수 없거나 읽을 권한이 없습니다.')).toBeVisible()
+  await expect(page.getByText('타인 비공개 기록')).toHaveCount(0)
+  await page.goto('/share')
+  await expect(page.locator('article')).toHaveCount(0)
+  await page.getByLabel('세부 분류').selectOption('내 글')
+  await expect(page.getByText('나만의 기록')).toBeVisible()
+  await expect(page.getByText('📤 공유')).toHaveCount(0)
+  await page.getByRole('button',{name:/글쓰기/}).click()
+  await expect(page.getByLabel('공개 범위')).toHaveValue('connections')
+  await page.getByLabel('공개 범위').selectOption('private')
+  await page.getByPlaceholder(/내용을 자세히/).fill('새 기록')
+  await page.getByRole('button',{name:'등록하기'}).click()
+  await expect(page.getByText(/30P 적립/)).toBeVisible()
+  expect(saved).toBe(1)
+  expect(rewards).toEqual([{p_action_type:'feed_reward',p_reference_id:expect.stringMatching(/^[0-9a-f-]{36}$/)}])
+})
+
+test('마이페이지에서 기존 찜과 생활공유 내 글의 정확한 상세 주소로 이동한다', async ({page}) => {
+  await member(page)
+  const board = {id:'discount-id',user_id:profile.id,board_type:'benefits',title:'기존 할인글',body:'할인 안내',category:'할인정보',created_at:'2026-12-01T00:00:00Z',likes_count:3,comments_count:1}
+  const feed = {id:'diary-id',user_id:profile.id,caption:'생활 기록',visibility:'private',created_at:'2026-12-02T00:00:00Z',likes:0,comments_count:0}
+  await page.route('**/rest/v1/posts?*',r=>r.fulfill({json:[board]}))
+  await page.route('**/rest/v1/post_bookmarks?*',r=>r.fulfill({json:[{post_id:board.id,posts:board}]}))
+  await page.route('**/rpc/visible_feed**',r=>r.fulfill({json:[feed]}))
+  await page.goto('/mypage')
+  await page.getByRole('button',{name:'내 작성글'}).click()
+  await expect(page.locator('.profile-post')).toHaveCount(2)
+  await page.locator('.profile-post').filter({hasText:'생활 기록'}).click()
+  await expect(page).toHaveURL(/section=share&post=diary-id/)
+  await expect(page.locator('article')).toContainText('생활 기록')
+  await page.goto('/mypage')
+  await page.getByRole('button',{name:'찜한 글',exact:true}).click()
+  await page.locator('.profile-post').filter({hasText:'기존 할인글'}).click()
+  await expect(page).toHaveURL(/section=benefits&post=discount-id/)
+  await expect(page.locator('article')).toContainText('기존 할인글')
+  await expect(page.getByRole('button',{name:'찜',exact:true})).toHaveAttribute('aria-pressed','true')
+})
+
+test('공통 반응 UI는 원본별 좋아요·댓글·찜에 연결하고 혜택 탭을 복원한다', async ({page}) => {
+  await member(page)
+  const board = {id:'benefit-id',user_id:'other',board_type:'benefits',title:'PX 할인',category:'할인정보',body:'혜택 안내',created_at:'2026-12-01T00:00:00Z',likes_count:2,comments_count:0}
+  const feed = {id:'feed-id',user_id:profile.id,caption:'안부',visibility:'connections',created_at:'2026-12-02T00:00:00Z',likes:0,comments_count:0}
+  const writes:{table:string;body:unknown}[] = []
+  await page.route('**/rest/v1/posts?*',r=>r.fulfill({json:[board]}))
+  await page.route('**/rpc/visible_feed**',r=>r.fulfill({json:[feed]}))
+  for (const table of ['comments','feed_comments','post_bookmarks','rpc/set_reaction']) {
+    await page.route('**/rest/v1/'+table+'*',route=>{
+      if (route.request().method()!=='POST') return route.fulfill({json:[]})
+      const body=route.request().postDataJSON()
+      writes.push({table,body})
+      return route.fulfill({json:table==='rpc/set_reaction'?3:table==='post_bookmarks'?null:{id:'new-comment',...body,created_at:'2026-12-02T00:00:00Z'}})
+    })
+  }
+  await page.goto('/benefits')
+  await page.getByRole('button',{name:'좋아요 2'}).click()
+  await expect(page.getByRole('button',{name:'좋아요 3'})).toBeVisible()
+  await page.getByRole('button',{name:'찜',exact:true}).click()
+  await expect(page.getByRole('button',{name:'찜',exact:true})).toHaveAttribute('aria-pressed','true')
+  await page.getByRole('button',{name:'댓글 0'}).click()
+  await page.getByLabel('댓글 내용').fill('혜택 감사')
+  await page.getByRole('button',{name:'등록',exact:true}).click()
+  await expect(page.getByText('혜택 감사')).toBeVisible()
+  await page.getByRole('link',{name:/홈/}).click()
+  await page.getByRole('link',{name:/커뮤니티/}).click()
+  await expect(page.getByRole('button',{name:'혜택',exact:true})).toHaveAttribute('aria-pressed','true')
+  await page.getByRole('button',{name:'생활공유',exact:true}).click()
+  await page.getByRole('button',{name:'좋아요 0'}).click()
+  await expect(page.getByRole('button',{name:'좋아요 3'})).toBeVisible()
+  await page.getByRole('button',{name:'댓글 0'}).click()
+  await page.getByLabel('댓글 내용').fill('안부 답장')
+  await page.getByRole('button',{name:'등록',exact:true}).click()
+  await expect(page.getByText('안부 답장')).toBeVisible()
+  expect(writes).toEqual([
+    {table:'rpc/set_reaction',body:{target:board.id,feed:false,desired:true}},
+    {table:'post_bookmarks',body:{post_id:board.id,user_id:profile.id}},
+    {table:'comments',body:{post_id:board.id,user_id:profile.id,body:'혜택 감사'}},
+    {table:'rpc/set_reaction',body:{target:feed.id,feed:true,desired:true}},
+    {table:'feed_comments',body:{feed_post_id:feed.id,user_id:profile.id,body:'안부 답장'}},
+  ])
+})
+
 test('지인과 비공개 글에는 공유 버튼을 만들지 않는다', async ({page}) => {
   await member(page)
   await page.route('**/rpc/visible_feed**',route => route.fulfill({json:
     ['public','private','connections'].map((visibility,i) => ({id:String(i),visibility,caption:visibility,user_id:profile.id,created_at:new Date().toISOString()}))}))
-  await page.goto('/share')
+  await page.goto('/board?section=share&category='+encodeURIComponent('내 글'))
   await expect(page.getByText('private',{exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:/📤 공유/})).toHaveCount(1)
 })
@@ -392,9 +529,13 @@ test('커뮤니티와 혜택은 게시글을 6px 간격의 박스로 표시하�
     body: i === 5 ? '첫 번째 줄\n둘째 줄\n마지막 줄' : '출발 전에 일정을 확인해 주세요.',
     profiles: profile, created_at: '2026-12-01T00:00:00Z', category: '꿀팁', likes_count: 2, comments_count: 1
   }))
-  await page.route('https://*.supabase.co/**', r => r.fulfill({json: rows}))
+  await page.route('https://*.supabase.co/**', r => {
+    const url = new URL(r.request().url())
+    if (!url.pathname.endsWith('/posts')) return r.fulfill({json:[]})
+    return r.fulfill({json:rows.map(row=>({...row,board_type:url.searchParams.get('board_type')==='eq.benefits'?'benefits':'military_board'}))})
+  })
   await page.setViewportSize({width:390, height:844})
-  for (const path of ['/board', '/benefits']) {
+  for (const path of ['/board?section=board', '/benefits']) {
     await page.goto(path)
     const posts = page.locator('article')
     await expect(posts).toHaveCount(rows.length)
@@ -408,10 +549,10 @@ test('커뮤니티와 혜택은 게시글을 6px 간격의 박스로 표시하�
     await expect(posts.first().locator('.post-time')).toHaveCSS('font-size', '13px')
     await expect(body).toHaveCSS('font-size', '15px')
     await expect(body).toHaveCSS('line-height', '22.3608px')
-    const multiline = posts.last().locator('.post-body p')
+    const multiline = posts.filter({hasText:'첫 번째 줄'}).locator('.post-body p')
     expect((await multiline.boundingBox())!.height).toBeCloseTo(22.3608 * 3, 0)
-    const fourth = await posts.nth(3).boundingBox()
-    expect(fourth!.y + fourth!.height).toBeLessThanOrEqual((await page.getByRole('navigation').boundingBox())!.y)
+    const third = await posts.nth(2).boundingBox()
+    expect(third!.y + third!.height).toBeLessThanOrEqual((await page.getByRole('navigation').boundingBox())!.y)
     const actions = await posts.first().getByRole('button').evaluateAll(buttons =>
       buttons.map(button => button.getBoundingClientRect().height))
     expect(actions.length).toBeGreaterThanOrEqual(4)
@@ -432,9 +573,9 @@ test('생활공유 글쓰기는 목록 위에 있고 사진과 본문이 그대�
   await page.goto('/share')
   const article = page.locator('article')
   await expect(article).toContainText('생활공유 본문')
-  await expect(article.locator('p.post-body')).toHaveCSS('font-size','15px')
-  await expect(article.locator('p.post-body')).toHaveCSS('padding','2.2px 8px 5.5px')
-  await expect(article.locator('p.post-body')).toHaveCSS('line-height','22.3608px')
+  await expect(article.locator('.post-body p')).toHaveCSS('font-size','15px')
+  await expect(article.locator('.post-body')).toHaveCSS('padding','2.2px 8px 5.5px')
+  await expect(article.locator('.post-body p')).toHaveCSS('line-height','22.3608px')
   await expect(article).toHaveCSS('border-radius', '16px')
   await expect(article.getByAltText('post')).toHaveCount(2)
   const write = page.getByRole('button',{name:/글쓰기/})
