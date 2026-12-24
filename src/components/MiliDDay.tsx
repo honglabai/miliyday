@@ -40,7 +40,7 @@ export default function MiliDDay({ enlistmentDate, branch = 'army', className, p
       <div>
         {heading}
         <div>전역까지</div>
-        <strong role="timer" style={{fontSize:'clamp(1.4rem, 7vw, 2rem)', letterSpacing:'-.035em'}}>
+        <strong role="timer" className="mili-key-value mili-countdown-value">
           {formatRemainingTime(clock.remainingMs)}
         </strong>
       </div>
@@ -50,6 +50,6 @@ export default function MiliDDay({ enlistmentDate, branch = 'army', className, p
       <progress aria-label="복무 진행률" value={clock.percent} max={100} style={{flex:1, minWidth:70, accentColor:'#a7e795'}} />
       <b>{clock.percent}%</b>
     </div>
-    <div style={{fontSize:'0.94rem'}}>전역일 {clock.dischargeDate.replaceAll('-', '.')} 08:00 (한국)</div>
+    <div className="mili-discharge-date">전역일 {clock.dischargeDate.replaceAll('-', '.')} 08:00 (한국)</div>
   </div>
 }

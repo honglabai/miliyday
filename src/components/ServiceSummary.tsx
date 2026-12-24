@@ -25,7 +25,7 @@ function VacationSummary({ id, shared }: { id: string; shared: boolean }) {
   </Link>
 }
 
-export default function ServiceSummary({ detail = false }: { detail?: boolean }) {
+export default function ServiceSummary() {
   const { profile, connectedSoldier, isGuest } = useAuth()
   const own = profile?.user_type === 'soldier'
   const soldier = own ? profile : connectedSoldier
@@ -46,7 +46,6 @@ export default function ServiceSummary({ detail = false }: { detail?: boolean })
     <Link className="mili-action" href={own ? '/mypage#edit' : '/mypage#connect'}>
       {own ? '입대일 입력' : isGuest ? '로그인 안내' : '용사 연동 관리'}
     </Link>
-    {!detail && <Link className="mili-action" href="/service">복무현황 · 계산기</Link>}
   </section>
 
   const now = new Date(day + 'T00:00:00+09:00')
@@ -71,10 +70,8 @@ export default function ServiceSummary({ detail = false }: { detail?: boolean })
       {isGuest ? <Link className="mili-row" href="/mypage">로그인 후 휴가를 관리할 수 있어요 ›</Link>
         : soldier?.id && <VacationSummary key={soldier.id} id={soldier.id} shared={!own} />}
       {next && <div className="mili-row"><b>다음 진급</b><span>{RANK_LABELS[next.level]} · {next.date}</span></div>}
-      {detail ? <>
-        <div className="mili-row"><b>입대일</b>{date} · {SERVICE_MONTHS[branch]}개월</div>
-        <QuickActions dischargeDate={end} />
-      </> : <Link className="mili-action" href="/service">복무현황 자세히 보기 ›</Link>}
+      <div className="mili-row"><b>입대일</b>{date} · {SERVICE_MONTHS[branch]}개월</div>
+      <QuickActions dischargeDate={end} />
     </section>
   </>
 }

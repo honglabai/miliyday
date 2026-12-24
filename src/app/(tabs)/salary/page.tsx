@@ -126,7 +126,7 @@ export default function SalaryPage() {
           }}>
             {RANK_LABELS[rankLevel]}
           </span>
-          <span className="mili-amount" style={{ letterSpacing: '-1px' }}>
+          <span className="mili-key-value salary-current-value">
             {formatWonFull(currentSalary)}
           </span>
         </div>
@@ -139,7 +139,7 @@ export default function SalaryPage() {
             background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(8px)',
           }}>
             <div className="mili-meta" style={{ opacity: 0.7 }}>복무기간 총 월급</div>
-            <div className="mili-value" style={{ marginTop: '2px' }}>
+            <div className="mili-value salary-total-value" style={{ marginTop: '2px' }}>
               {formatWon(totalSalary)}원
             </div>
           </div>
@@ -150,7 +150,7 @@ export default function SalaryPage() {
             <div className="mili-meta" style={{ opacity: 0.7 }}>
               {dischargeDate ? '전역일' : '복무 기간'}
             </div>
-            <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '2px' }}>
+            <div className="mili-value salary-total-value" style={{ marginTop: '2px' }}>
               {dischargeDate ? formatDateKr(dischargeDate) : `${totalServiceMonths}개월`}
             </div>
           </div>
@@ -256,9 +256,6 @@ export default function SalaryPage() {
         <h3 style={{ margin: '0 0 4px', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
           🏦 장병내일준비적금 시뮬레이터
         </h3>
-        <p className="mili-meta" style={{ margin: '0 0 4px', color: '#64748b', wordBreak: 'keep-all', textWrap: 'balance' }}>
-          전 기간 납입 가정 · 본인 원금 연 5% 단리 · 비과세 · 정부 100% 매칭
-        </p>
 
         {/* 슬라이더 */}
         <div style={{ marginBottom: '4px' }}>
@@ -354,7 +351,7 @@ export default function SalaryPage() {
             <div style={{ flex: '1 1 140px' }}>
               <div className="mili-meta" style={{ color: '#64748b' }}>월 {(monthlyDeposit / 10000).toFixed(0)}만원 × {totalServiceMonths}개월 납입 시</div>
               <div className="mili-meta" style={{ color: '#526075', marginTop: '2px' }}>
-                정부 매칭 100% + 연 5% 이자 포함
+                정부 100% + 연 5% 이자
               </div>
             </div>
             <div style={{ textAlign: 'right', marginLeft: 'auto', whiteSpace: 'nowrap' }}>

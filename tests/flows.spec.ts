@@ -34,6 +34,9 @@ test('320·390·768px와 큰 글자에서 메뉴와 프로필이 겹치지 않�
       await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
       const links = page.locator('nav a')
       await expect(links).toHaveCount(5)
+      await expect(page.getByRole('navigation')).toHaveCSS('height', '64px')
+      expect((await links.first().boundingBox())!.height).toBe(63)
+      expect(parseFloat(await links.first().locator('.mili-bottom-label').evaluate(el => getComputedStyle(el).fontSize))).toBeGreaterThan(11)
       await expect(page.locator('header')).toHaveCSS('height', '55px')
       await expect(logo).toHaveCSS('height', '44px')
       const brand = await page.locator('header h1').boundingBox()
@@ -388,6 +391,81 @@ test('30초 동안 공지 DOM과 요청을 유지하고 시계만 갱신한다',
   expect(ticks).toBeGreaterThan(270)
 })
 
+test('홈의 공지는 복무현황 위에서 왼쪽으로 전환되고 원문을 연다', async ({page}) => {
+  await guest(page)
+  await page.clock.install()
+  const rows = [
+    {id:'a', title:'첫 공지', body:'첫 공지 본문', category:'공지사항', board_type:'military_board', created_at:'2026-01-02T00:00:00Z'},
+    {id:'b', title:'두 번째 공지', body:'두 번째 공지 본문', category:'공지사항', board_type:'military_board', created_at:'2026-01-01T00:00:00Z'},
+  ]
+  await page.route('https://*.supabase.co/**', route => {
+    const url = new URL(route.request().url())
+    const id = url.searchParams.get('id')
+    return route.fulfill({json:url.pathname.endsWith('/posts') ? rows.filter(row => !id || id === 'eq.'+row.id) : []})
+  })
+  await page.goto('/')
+  const notice = page.getByRole('region',{name:'공지사항'})
+  const first = notice.getByRole('link',{name:'첫 공지'})
+  await expect(first).toBeVisible()
+  await expect(first).toHaveCSS('white-space','nowrap')
+  const service = page.getByRole('heading',{name:'복무현황'})
+  expect((await notice.boundingBox())!.y).toBeLessThan((await service.boundingBox())!.y)
+  await page.clock.runFor(5100)
+  const second = notice.getByRole('link',{name:'두 번째 공지'})
+  await expect(second).toBeVisible()
+  await expect(second).toHaveCSS('animation-name','notice-enter')
+  await notice.getByRole('button',{name:'공지 자동 전환 일시정지'}).click()
+  await page.clock.runFor(6000)
+  await expect(second).toBeVisible()
+  await second.click()
+  await expect(page).toHaveURL(/section=board&post=b/)
+  await expect(page.locator('article')).toContainText('두 번째 공지 본문')
+})
+
+test('전역 카운트와 월급, 휴가 상태의 글자 크기가 같고 금액과 날짜는 오른쪽에 놓인다', async ({page}) => {
+  await member(page)
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00+09:00'))
+  await page.route('**/rest/v1/vacation_records**', r => r.fulfill({json:[
+    {id:'ongoing',title:'정기휴가',type:'regular',start_date:'2026-12-23',end_date:'2026-12-25',days:3}
+  ]}))
+  const widths = [320,390,768]
+  const sizes = new Map<number,string>()
+  await page.goto('/')
+  const timer = page.getByRole('timer')
+  await expect(timer).toBeVisible()
+  await expect(timer).toHaveCSS('text-align','right')
+  await expect(page.locator('.mili-discharge-date')).toHaveCSS('text-align','right')
+  for (const width of widths) {
+    await page.setViewportSize({width,height:844})
+    sizes.set(width, await timer.evaluate(el => getComputedStyle(el).fontSize))
+  }
+  await page.goto('/salary')
+  await expect(page.getByText(/전 기간 납입 가정/)).toHaveCount(0)
+  await expect(page.getByText('정부 100% + 연 5% 이자',{exact:true})).toBeVisible()
+  const salary = page.locator('.salary-current-value')
+  await expect(salary).toHaveCSS('text-align','right')
+  const totals = page.locator('.salary-total-value')
+  await expect(totals).toHaveCount(2)
+  for (const total of await totals.all()) await expect(total).toHaveCSS('text-align','right')
+  for (const width of widths) {
+    await page.setViewportSize({width,height:844})
+    await expect(salary).toHaveCSS('font-size',sizes.get(width)!)
+  }
+  await page.goto('/vacation')
+  const ongoing = page.getByText('휴가 중',{exact:true})
+  for (const width of widths) {
+    await page.setViewportSize({width,height:844})
+    await expect(ongoing).toHaveCSS('font-size',sizes.get(width)!)
+  }
+  await page.route('**/rest/v1/posts?*', r => r.fulfill({json:[
+    {id:'notice',title:'글자 크기 확인',body:'공지 본문',category:'공지사항',board_type:'military_board',created_at:'2026-12-24T00:00:00Z'}
+  ]}))
+  await page.goto('/board')
+  const pinned = page.locator('.community-notice')
+  await expect(pinned).toBeVisible()
+  await expect(pinned).toHaveCSS('font-size',await page.locator('article h3').evaluate(el => getComputedStyle(el).fontSize))
+})
+
 test('회원 탈퇴 취소와 서버 거절 시 기존 세션을 유지한다', async ({ page }) => {
   await member(page)
   let called = 0
@@ -470,13 +548,13 @@ test('홈과 복무현황은 공통 줄 높이를 사용하고 박스 간격과 
   for (const path of ['/', '/service']) {
     await page.goto(path)
     await expect(page.getByRole('timer')).toBeVisible()
-    const first = page.locator('.mili-panel').first()
+    const first = page.locator('.mili-hero')
     await expect(first).toHaveCSS('padding','6.6px 8px')
     await expect(first).toHaveCSS('line-height','22.3608px')
     await expect(first.locator('.mili-row').first()).toHaveCSS('height','28px')
     await expect(page.locator('.mili-panel a.mili-row')).toHaveCSS('min-height','44px')
     await expect(first).toHaveCSS('border-radius','18px')
-    await expectCardGap(page, '.mili-stack > .mili-panel', 6)
+    await expectCardGap(page, '.mili-stack > .mili-panel:not(.home-notice)', 6)
   }
 })
 
