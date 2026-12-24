@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MiliConnect</string>
-    <string name="title_activity_main">MiliConnect</string>
-    <string name="package_name">com.kobujang.mili</string>
-    <string name="custom_url_scheme">com.kobujang.mili</string>
+    <string name="app_name">슬기로운 병영생활</string>
+    <string name="title_activity_main">슬기로운 병영생활</string>
+    <string name="package_name">com.honglabai.miliyday</string>
+    <string name="custom_url_scheme">com.honglabai.miliyday</string>
 </resources>

@@ -5,7 +5,7 @@ import { SITE_URL } from '@/constants/site'
 export const dynamic = 'force-static'
 
 // 로그인 게이트 뒤의 화면은 색인해도 내용이 보이지 않으므로 공개 진입점만 싣는다.
-const PUBLIC_PATHS = ['/', '/onboarding']
+const PUBLIC_PATHS = ['/', '/onboarding', '/privacy.html', '/delete-account.html']
 
 export default function sitemap(): MetadataRoute.Sitemap {
     return PUBLIC_PATHS.map(path => ({

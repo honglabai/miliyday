@@ -4,7 +4,7 @@
  *
  * 주의: output: 'export' 이므로 빌드 시점에 번들로 인라인된다.
  */
-export const SITE_URL = 'https://miliyday-fawn.vercel.app'
+export const SITE_URL = 'https://milyday.honglabai.com'
 
 export const SITE_NAME = '슬기로운 병영생활'
 export const SITE_DESCRIPTION = '군 생활의 든든한 동반자 — 전역일·진급·휴가·월급·커뮤니티를 한 곳에서'

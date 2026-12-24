@@ -1,4 +1,4 @@
-package com.kobujang.mili;
+package com.honglabai.miliyday;
 
 import com.getcapacitor.BridgeActivity;
 

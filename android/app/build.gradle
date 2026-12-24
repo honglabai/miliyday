@@ -1,14 +1,17 @@
 apply plugin: 'com.android.application'
 
+def signPath = providers.environmentVariable('MILIYDAY_SIGN_DIR').getOrNull()
+def signRoot = signPath ? file(signPath) : null
+
 android {
-    namespace = "com.kobujang.mili"
+    namespace = "com.honglabai.miliyday"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.kobujang.mili"
+        applicationId "com.honglabai.miliyday"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +19,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signRoot) {
+            release {
+                storeFile new File(signRoot, 'upload.p12')
+                storePassword new File(signRoot, 'upload.password').text.trim()
+                keyAlias 'miliyday-upload'
+                keyPassword storePassword
+                storeType 'PKCS12'
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signRoot) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
