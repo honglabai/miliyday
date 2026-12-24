@@ -35,6 +35,6 @@ Google Play Console 등록에 바로 업로드할 수 있도록 공식 규격에
 - **Android 패키지명 / 앱명**: `com.honglabai.miliyday` / `슬기로운 병영생활` ([build.gradle](file:///Users/kobujang/Desktop/cording/miliyday/android/app/build.gradle), [capacitor.config.ts](file:///Users/kobujang/Desktop/cording/miliyday/capacitor.config.ts), [strings.xml](file:///Users/kobujang/Desktop/cording/miliyday/android/app/src/main/res/values/strings.xml), [MainActivity.java](file:///Users/kobujang/Desktop/cording/miliyday/android/app/src/main/java/com/honglabai/miliyday/MainActivity.java))
 - **운영 도메인(`SITE_URL`)**: `https://milyday.honglabai.com` ([site.ts](file:///Users/kobujang/Desktop/cording/miliyday/src/constants/site.ts))
 - **공개 웹 정책 페이지**:
-  - `https://milyday.honglabai.com/privacy.html` ([public/privacy.html](file:///Users/kobujang/Desktop/cording/miliyday/public/privacy.html))
-  - `https://milyday.honglabai.com/delete-account.html` ([public/delete-account.html](file:///Users/kobujang/Desktop/cording/miliyday/public/delete-account.html))
+  - `https://milyday.honglabai.com/privacy` ([public/privacy.html](file:///Users/kobujang/Desktop/cording/miliyday/public/privacy.html))
+  - `https://milyday.honglabai.com/delete-account` ([public/delete-account.html](file:///Users/kobujang/Desktop/cording/miliyday/public/delete-account.html))
 - **원본 3x 실앱 캡처**: `captures/` 폴더에 보관 (나노 바나나 3 업그레이드 및 추가 홍보물 제작용)

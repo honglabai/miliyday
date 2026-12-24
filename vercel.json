@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/privacy.html", "destination": "/privacy", "permanent": true },
+    { "source": "/delete-account.html", "destination": "/delete-account", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

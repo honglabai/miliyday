@@ -117,6 +117,6 @@
 | **개발자 표시명** | `honglabai` |
 | **개발자 이메일** | `honglabai@gmail.com` |
 | **웹사이트** | `https://milyday.honglabai.com` |
-| **개인정보처리방침 URL** | `https://milyday.honglabai.com/privacy.html` |
-| **계정 삭제 URL** | `https://milyday.honglabai.com/delete-account.html` |
+| **개인정보처리방침 URL** | `https://milyday.honglabai.com/privacy` |
+| **계정 삭제 URL** | `https://milyday.honglabai.com/delete-account` |
 | **패키지명 (Application ID)** | `com.honglabai.miliyday` |

@@ -5,7 +5,7 @@ Google Play Console의 **정책 → 앱 콘텐츠 (App Content)** 각 항목에 
 ---
 
 ## 1. 개인정보처리방침 (Privacy Policy)
-- **URL**: `https://milyday.honglabai.com/privacy.html`
+- **URL**: `https://milyday.honglabai.com/privacy`
 - **원본 파일**: [public/privacy.html](file:///Users/kobujang/Desktop/cording/miliyday/public/privacy.html) *(정적 빌드 시 자동 배포)*
 
 ---
@@ -53,7 +53,7 @@ Google Play Console의 **정책 → 앱 콘텐츠 (App Content)** 각 항목에 
 - **앱에서 필수 사용자 데이터 유형을 수집하거나 공유하나요?**: **`예 (Yes)`**
 - **수집하는 모든 사용자 데이터가 전송 중 암호화되나요?**: **`예 (Yes)`** *(모든 Supabase/Vercel 통신 HTTPS TLS)*
 - **사용자가 데이터 삭제를 요청할 수 있는 방법을 제공하나요?**: **`예 (Yes)`**
-- **계정 삭제 URL**: `https://milyday.honglabai.com/delete-account.html`
+- **계정 삭제 URL**: `https://milyday.honglabai.com/delete-account`
 - **앱 내 계정 삭제 지원 여부**: **`예`** *(마이페이지 → 회원 탈퇴 → `delete-account` Edge Function 즉시 영구 삭제)*
 
 ### 수집 데이터 유형 체크표 (제3자 공유: 모두 `아니오`)

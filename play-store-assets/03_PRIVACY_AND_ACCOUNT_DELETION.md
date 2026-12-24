@@ -1,8 +1,8 @@
 # 개인정보처리방침 및 계정 삭제 안내 (문서 원본)
 
 이 문서는 Play Console 및 웹 호스팅용 정적 페이지와 내용이 동일합니다.
-- **개인정보처리방침 라이브 URL**: `https://milyday.honglabai.com/privacy.html` ([public/privacy.html](file:///Users/kobujang/Desktop/cording/miliyday/public/privacy.html))
-- **계정 및 데이터 삭제 안내 라이브 URL**: `https://milyday.honglabai.com/delete-account.html` ([public/delete-account.html](file:///Users/kobujang/Desktop/cording/miliyday/public/delete-account.html))
+- **개인정보처리방침 라이브 URL**: `https://milyday.honglabai.com/privacy` ([public/privacy.html](file:///Users/kobujang/Desktop/cording/miliyday/public/privacy.html))
+- **계정 및 데이터 삭제 안내 라이브 URL**: `https://milyday.honglabai.com/delete-account` ([public/delete-account.html](file:///Users/kobujang/Desktop/cording/miliyday/public/delete-account.html))
 
 ---
 

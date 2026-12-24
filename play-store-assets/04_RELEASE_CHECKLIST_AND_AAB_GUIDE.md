@@ -5,8 +5,8 @@
 - **Android 앱 표시명(`app_name`)**: `MiliConnect` → **`슬기로운 병영생활`**
 - **운영 도메인(`SITE_URL`)**: `https://milyday.honglabai.com`
 - **웹 정책 페이지 추가**:
-  - `https://milyday.honglabai.com/privacy.html` (개인정보처리방침)
-  - `https://milyday.honglabai.com/delete-account.html` (계정 및 데이터 삭제 안내)
+  - `https://milyday.honglabai.com/privacy` (개인정보처리방침)
+  - `https://milyday.honglabai.com/delete-account` (계정 및 데이터 삭제 안내)
 - **Target / Compile SDK**: Android API 36 (`android/variables.gradle` 기준, Google Play 최신 요건 충족)
 
 ---
@@ -14,7 +14,7 @@
 ## 2. 배포 전 필수 확인 사항 (웹 + Supabase + Android)
 
 1. **웹 배포 (`main` 푸시 → Vercel 자동 배포)**
-   - `public/privacy.html`, `public/delete-account.html`이 `https://milyday.honglabai.com/privacy.html` 및 `/delete-account.html`로 정상 열리는지 브라우저에서 확인합니다.
+   - `public/privacy.html`, `public/delete-account.html`이 `https://milyday.honglabai.com/privacy` 및 `/delete-account`로 정상 열리는지 브라우저에서 확인합니다.
 2. **Supabase Auth 리다이렉트 URL & 보안 설정 (`nxcleinpamivgbpydzoq`)**
    - Supabase Dashboard → **Authentication → URL Configuration**:
      - **Site URL**: `https://milyday.honglabai.com`
