@@ -3,6 +3,7 @@ import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import AuthProvider from '@/components/AuthProvider'
 import AppShell from '@/components/AppShell'
+import LandingScreen from '@/components/LandingScreen'
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/constants/site'
 
 export const metadata: Metadata = {
@@ -53,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <body>
         <AuthProvider>
-          <React.Suspense fallback={<p>준비 중…</p>}><AppShell>{children}</AppShell></React.Suspense>
+          <React.Suspense fallback={<LandingScreen />}><AppShell>{children}</AppShell></React.Suspense>
         </AuthProvider>
       </body>
     </html>

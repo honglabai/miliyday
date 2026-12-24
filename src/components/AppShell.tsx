@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
 import BottomNav from '@/components/BottomNav'
 import SoldierPortrait from '@/components/SoldierPortrait'
+import LandingScreen from '@/components/LandingScreen'
 import RankIcon, { type Branch, type RankLevel } from '@/components/RankIcon'
 import { calcAutoRank, RANK_LABELS } from '@/lib/rankUtils'
 
@@ -64,16 +65,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         }
     }, [profile])
 
-    if (loading || (!checked && !isOnboarding && !isCallback)) {
-        return (
-            <div style={{
-                minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: '#f0f4ff',
-            }}>
-                <div style={{ fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>슬기로운 병영생활</div>
-            </div>
-        )
-    }
+    if (loading || (!checked && !isOnboarding && !isCallback)) return <LandingScreen />
 
     if (isOnboarding || isCallback) return <>{children}</>
 

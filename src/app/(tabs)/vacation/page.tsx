@@ -165,7 +165,7 @@ export default function VacationPage() {
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
             <div>
               <div className="mili-meta" style={{ opacity: 0.8 }}>다음 휴가까지</div>
-              <div style={{ fontSize: '36px', fontWeight: 900, lineHeight: 1.331 }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
+              <div className="mili-key-value" style={{ whiteSpace: 'nowrap' }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
             </div>
             <div style={{
               padding: 'var(--subcard-padding)', borderRadius: '12px',

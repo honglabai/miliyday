@@ -1,6 +1,6 @@
 "use client"
 import { getSafeAuthRedirect } from '@/lib/authRedirect'
-import Image from 'next/image'
+import LandingScreen from '@/components/LandingScreen'
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
@@ -236,6 +236,8 @@ export default function OnboardingPage() {
         transition: 'border-color 0.2s',
     }
 
+    if (step === 'splash') return <LandingScreen />
+
     return (
         <div style={{
             minHeight: '100dvh', display: 'flex', flexDirection: 'column',
@@ -248,48 +250,8 @@ export default function OnboardingPage() {
                     from { opacity: 0; transform: scale(1.05); }
                     to { opacity: 1; transform: scale(1); }
                 }
-                @keyframes splashFadeOut {
-                    from { opacity: 1; }
-                    to { opacity: 0; }
-                }
-                @keyframes float {
-                    0%, 100% { transform: translateY(0); }
-                    50% { transform: translateY(-10px); }
-                }
-                .splash-container {
-                    animation: splashFadeIn 1.5s ease-out forwards;
-                    display: flex;
-                    flex-direction: column;
-                    alignItems: center;
-                    justifyContent: center;
-                    text-align: center;
-                }
-                .hero-full {
-                    width: 100%;
-                    max-width: 320px;
-                    border-radius: 20px;
-                    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-                    margin-bottom: 24px;
-                }
             `}</style>
 
-            {step === 'splash' ? (
-                <div className="splash-container">
-                    <Image width={543} height={1024} priority src="/images/hero.jpg" alt="슬기로운 병영생활" className="hero-full" />
-                    <div style={{
-                        color: '#fff',
-                        fontSize: '24px',
-                        fontWeight: 900,
-                        letterSpacing: '-0.02em',
-                        textShadow: '0 2px 4px rgba(0,0,0,0.3)'
-                    }}>
-                        슬기로운 병영생활
-                    </div>
-                    <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: '16px', marginTop: '8px' }}>
-                        군 생활의 든든한 동반자
-                    </div>
-                </div>
-            ) : (
                 <div style={{
                     width: '100%', maxWidth: '400px',
                     background: 'rgba(255,255,255,0.97)', borderRadius: '24px',
@@ -751,7 +713,6 @@ export default function OnboardingPage() {
                         </>
                     )}
                 </div>
-            )}
 
             {/* Legal Modal */}
             {legalModal.show && (
