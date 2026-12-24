@@ -37,15 +37,24 @@ test('홈과 상세가 08시 기준을 공유하고 가상 입력은 저장되�
   await expect(page.getByText('다음 진급')).toHaveCount(0)
 })
 
-test('초기 웹 화면에는 랜딩 이미지만 표시한다', async ({page}) => {
-  await page.clock.install()
+test('초기 모바일 화면은 랜딩 이미지가 여백 없이 채운다', async ({page}) => {
+  const time = new Date('2026-12-24T09:00:00+09:00')
+  await page.clock.install({time})
+  await page.clock.pauseAt(new Date(time.getTime() + 100))
   await page.goto('/onboarding')
   const landing = page.locator('.mili-landing')
-  await expect(landing.locator('img')).toHaveAttribute('src', '/images/hero.jpg')
-  await expect(landing.locator('img')).toHaveCount(1)
+  const image = landing.locator('img')
+  await expect(image).toHaveAttribute('src', '/images/hero.jpg')
+  await expect(image).toHaveCount(1)
   await expect(landing).toHaveText('')
   await expect(page.getByRole('banner')).toHaveCount(0)
   await expect(page.locator('img[src^="/icon"]')).toHaveCount(0)
+  for (const viewport of [{width:320,height:640},{width:390,height:844},{width:844,height:390},{width:768,height:1024}]) {
+    await page.setViewportSize(viewport)
+    await expect(image).toHaveCSS('object-fit', 'cover')
+    expect(await image.boundingBox()).toEqual({x:0,y:0,...viewport})
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height)
+  }
 })
 
 test('가족 체험의 공개 닉네임과 관계를 재방문 후 복원한다', async ({page}) => {

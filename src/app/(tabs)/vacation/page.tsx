@@ -162,17 +162,14 @@ export default function VacationPage() {
         </div>
 
         {nextDDay ? (
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <div>
-              <div className="mili-meta" style={{ opacity: 0.8 }}>다음 휴가까지</div>
-              <div className="mili-key-value" style={{ whiteSpace: 'nowrap' }}>{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
+          <div className="vacation-next">
+            <div className="vacation-next-panel">
+              <div className="mili-meta">다음 휴가까지</div>
+              <div className="mili-key-value">{nextDDay.days ? 'D-' + nextDDay.days : '휴가 중'}</div>
             </div>
-            <div style={{
-              padding: 'var(--subcard-padding)', borderRadius: '12px',
-              background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', flex: 1,
-            }}>
+            <div className="vacation-next-panel">
               <div className="mili-item">{nextDDay.record.title}</div>
-              <div className="mili-meta" style={{ opacity: 0.8, marginTop: '2px' }}>
+              <div className="mili-meta">
                 {formatDate(nextDDay.record.startDate)} ~ {formatDate(nextDDay.record.endDate)} ({nextDDay.record.days}일)
               </div>
             </div>

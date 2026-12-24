@@ -299,6 +299,10 @@ main, header { overflow-wrap: anywhere; }
   max-height: calc(100dvh - 24px);
   object-fit: contain;
 }
+@media (max-width: 767px), (pointer: coarse) {
+  .mili-landing { position: relative; height: 100dvh; padding: 0; overflow: hidden; }
+  .mili-landing img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: center top; }
+}
 .market-content { flex: 1; min-height: 0; display: flex; overflow-x: hidden; }
 .menu-content {
   --card-gap: 6px;
@@ -354,6 +358,18 @@ main, header { overflow-wrap: anywhere; }
 .mili-discharge-date { font-size: .94rem; }
 .mili-key-value.mili-countdown-value { display: block; }
 .salary-current-value { flex: 1; min-width: 0; text-align: right; }
+.vacation-next { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--card-gap); }
+.vacation-next-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--subcard-padding);
+  border-radius: 12px;
+  background: rgba(255,255,255,.15);
+}
+.vacation-next-panel .mili-meta { opacity: .8; }
+.vacation-next-panel .mili-item + .mili-meta { margin-top: 2px; }
 .mili-total { font-size: 22px; font-weight: 800; }
 .mili-amount { font-size: 28px; font-weight: 800; }
 .mili-dialog-text { font-size: 15px; font-weight: 400; line-height: var(--dialog-leading); }
