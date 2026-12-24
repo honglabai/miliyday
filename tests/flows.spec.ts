@@ -453,9 +453,23 @@ test('전역 카운트와 월급, 휴가 상태의 글자 크기가 같고 금�
   }
   await page.goto('/vacation')
   const ongoing = page.getByText('휴가 중',{exact:true})
+  const panels = page.locator('.vacation-next-panel')
+  await expect(panels).toHaveCount(2)
   for (const width of widths) {
     await page.setViewportSize({width,height:844})
     await expect(ongoing).toHaveCSS('font-size',sizes.get(width)!)
+    for (const zoom of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value }, zoom)
+      const [countdown, detail] = await panels.evaluateAll(items => items.map(item => {
+        const {top, height, width} = item.getBoundingClientRect()
+        return {top,height,width,fits:item.scrollWidth <= item.clientWidth}
+      }))
+      expect(countdown.top).toBe(detail.top)
+      expect(countdown.height).toBeCloseTo(detail.height, 1)
+      expect(countdown.width / (countdown.width + detail.width)).toBeCloseTo(.4, 2)
+      expect(countdown.fits && detail.fits).toBe(true)
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = '100%' })
   }
   await page.route('**/rest/v1/posts?*', r => r.fulfill({json:[
     {id:'notice',title:'글자 크기 확인',body:'공지 본문',category:'공지사항',board_type:'military_board',created_at:'2026-12-24T00:00:00Z'}
